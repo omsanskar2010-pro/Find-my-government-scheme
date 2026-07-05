@@ -1,0 +1,776 @@
+[
+  {
+    "id": "pm-kisan",
+    "name": "PM-Kisan Samman Nidhi",
+    "category": "agriculture",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://pmkisan.gov.in/",
+    "dept": "Ministry of Agriculture & Farmers Welfare",
+    "short": "Direct income support of Rs 6,000 a year, paid in three instalments to landholding farmer families.",
+    "description": "PM-Kisan gives every eligible landholding farmer family a guaranteed cash transfer, paid straight into their bank account in three equal instalments, to help cover input costs and household needs between harvests.",
+    "benefit": "Rs 6,000 per year (3 instalments)",
+    "amount": 6000,
+    "documents": [
+      "Aadhaar card",
+      "Land ownership papers",
+      "Bank passbook",
+      "Passport-size photo"
+    ],
+    "whoCan": [
+      "Farmer families with cultivable landholding",
+      "Land records updated in state revenue system"
+    ],
+    "whoCannot": [
+      "Institutional land holders",
+      "Family members holding constitutional posts",
+      "Income-tax payers in the family"
+    ],
+    "steps": [
+      "Register on the PM-Kisan portal or through your local CSC",
+      "Enter land and bank details",
+      "State officials verify land records",
+      "First instalment credited after approval"
+    ],
+    "faqs": [
+      {
+        "q": "Can tenant farmers apply?",
+        "a": "No, the scheme currently covers landholding families only, not tenant or share-cropping farmers."
+      },
+      {
+        "q": "How often is money paid?",
+        "a": "In three instalments of Rs 2,000 every four months, directly to your bank account."
+      }
+    ],
+    "deadline": "2026-09-30",
+    "approvalDays": 21,
+    "difficulty": "Easy",
+    "rules": {
+      "minAge": 18,
+      "occupations": [
+        "farmer"
+      ],
+      "maxIncome": null,
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 12
+  },
+  {
+    "id": "pmay",
+    "name": "Pradhan Mantri Awas Yojana",
+    "category": "housing",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://pmaymis.gov.in/",
+    "dept": "Ministry of Housing and Urban Affairs",
+    "short": "Interest subsidy and financial assistance to help low and middle-income families build or buy a home.",
+    "description": "PMAY helps households without a pucca house get an interest subsidy on home loans, or direct assistance for construction, so owning a safe home becomes affordable.",
+    "benefit": "Up to Rs 2,67,000 interest subsidy",
+    "amount": 267000,
+    "documents": [
+      "Aadhaar card",
+      "Income certificate",
+      "Bank statement (6 months)",
+      "Property/land documents"
+    ],
+    "whoCan": [
+      "Families with no pucca house anywhere in India",
+      "Household income within the scheme slab"
+    ],
+    "whoCannot": [
+      "Families who already own a pucca house",
+      "Households above the income ceiling for the chosen category"
+    ],
+    "steps": [
+      "Check eligibility on the PMAY portal",
+      "Fill the online application with Aadhaar",
+      "Submit income and property documents",
+      "Loan subsidy credited after bank verification"
+    ],
+    "faqs": [
+      {
+        "q": "Is this only for rural areas?",
+        "a": "No, PMAY has both a Rural (PMAY-G) and an Urban (PMAY-U) component covering both areas."
+      },
+      {
+        "q": "Can I apply if I already have a small loan?",
+        "a": "Yes, as long as you do not already own a pucca house, an existing loan does not disqualify you."
+      }
+    ],
+    "deadline": "2026-12-31",
+    "approvalDays": 45,
+    "difficulty": "Moderate",
+    "rules": {
+      "minAge": 21,
+      "maxIncome": 1800000,
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 40
+  },
+  {
+    "id": "nsp-scholarship",
+    "name": "National Scholarship for Higher Education",
+    "category": "education",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://scholarships.gov.in/",
+    "dept": "Ministry of Education",
+    "short": "Merit-cum-means scholarship covering tuition and maintenance costs for students in recognised colleges.",
+    "description": "This scholarship supports meritorious students from low-income families through college, covering a portion of tuition fees and a monthly maintenance allowance so financial constraints do not interrupt their education.",
+    "benefit": "Up to Rs 20,000 per year",
+    "amount": 20000,
+    "documents": [
+      "Aadhaar card",
+      "Income certificate",
+      "Previous year mark sheet",
+      "Bonafide student certificate",
+      "Bank passbook"
+    ],
+    "whoCan": [
+      "Students enrolled in a recognised college or university",
+      "Family income below the prescribed limit"
+    ],
+    "whoCannot": [
+      "Students already receiving another central scholarship for the same course",
+      "Family income above Rs 8,00,000 per year"
+    ],
+    "steps": [
+      "Register on the National Scholarship Portal",
+      "Fill academic and income details",
+      "Upload documents for institute verification",
+      "Scholarship amount disbursed via DBT"
+    ],
+    "faqs": [
+      {
+        "q": "Can postgraduate students apply?",
+        "a": "Yes, the scheme covers both undergraduate and postgraduate students in recognised institutions."
+      },
+      {
+        "q": "What if I do not have an income certificate?",
+        "a": "You can apply for one at your local tehsil office; some states also accept a self-declaration with supporting documents."
+      }
+    ],
+    "deadline": "2026-08-15",
+    "approvalDays": 30,
+    "difficulty": "Easy",
+    "rules": {
+      "minAge": 16,
+      "maxAge": 30,
+      "maxIncome": 800000,
+      "occupations": [
+        "student"
+      ],
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 5
+  },
+  {
+    "id": "sukanya",
+    "name": "Sukanya Samriddhi Yojana",
+    "category": "women",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://www.nsiindia.gov.in/",
+    "dept": "Ministry of Finance",
+    "short": "A small savings scheme for girl children with high interest returns, maturing for education or marriage.",
+    "description": "Parents or guardians can open a small savings account for a girl child under 10, building a secure fund for her higher education or marriage that grows with an attractive, government-backed interest rate.",
+    "benefit": "Government-backed interest returns",
+    "amount": 0,
+    "documents": [
+      "Girl child birth certificate",
+      "Aadhaar of parent/guardian",
+      "Address proof"
+    ],
+    "whoCan": [
+      "Girl child below 10 years of age",
+      "One account per girl child (up to two per family)"
+    ],
+    "whoCannot": [
+      "Girl children above 10 years at account opening",
+      "A third account for a third daughter, except in case of twins"
+    ],
+    "steps": [
+      "Visit a post office or authorised bank",
+      "Fill the account opening form",
+      "Deposit the minimum opening amount",
+      "Continue annual deposits till maturity"
+    ],
+    "faqs": [
+      {
+        "q": "What is the minimum deposit?",
+        "a": "You can open the account with as little as Rs 250 and deposit any amount above that each year."
+      },
+      {
+        "q": "When can the account be closed?",
+        "a": "It matures 21 years from opening, with partial withdrawal allowed for higher education after age 18."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 3,
+    "difficulty": "Easy",
+    "rules": {
+      "maxAge": 10,
+      "gender": "female",
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any",
+      "womenOnly": true
+    },
+    "addedDaysAgo": 90
+  },
+  {
+    "id": "ayushman",
+    "name": "Ayushman Bharat (PM-JAY)",
+    "category": "health",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://pmjay.gov.in/",
+    "dept": "National Health Authority",
+    "short": "Free health cover of Rs 5 lakh per family per year for secondary and tertiary hospital care.",
+    "description": "PM-JAY gives eligible families a cashless health insurance cover for hospitalisation, protecting them from the cost of serious illness and surgery at empanelled hospitals across the country.",
+    "benefit": "Rs 5,00,000 health cover per family/year",
+    "amount": 500000,
+    "documents": [
+      "Aadhaar card",
+      "Ration card or BPL card",
+      "Family ID"
+    ],
+    "whoCan": [
+      "Families listed in the SECC deprivation database",
+      "BPL card holders in eligible states"
+    ],
+    "whoCannot": [
+      "Households already covered by ESIC or similar employer schemes",
+      "Families not listed in the SECC database"
+    ],
+    "steps": [
+      "Check eligibility on the PM-JAY portal using your ration card",
+      "Visit the nearest empanelled hospital or CSC",
+      "Get your Ayushman card generated",
+      "Use the card for cashless treatment"
+    ],
+    "faqs": [
+      {
+        "q": "Is treatment really cashless?",
+        "a": "Yes, at any empanelled hospital, eligible treatment is cashless up to the annual cover limit."
+      },
+      {
+        "q": "Does it cover pre-existing conditions?",
+        "a": "Yes, pre-existing conditions are covered from the very first day of enrolment."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 7,
+    "difficulty": "Easy",
+    "rules": {
+      "maxIncome": 250000,
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any",
+      "bplPreferred": true
+    },
+    "addedDaysAgo": 60
+  },
+  {
+    "id": "apy",
+    "name": "Atal Pension Yojana",
+    "category": "pension",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": null,
+    "dept": "Pension Fund Regulatory and Development Authority",
+    "short": "A guaranteed monthly pension of Rs 1,000 to Rs 5,000 after age 60 for workers in the unorganised sector.",
+    "description": "Atal Pension Yojana lets workers without formal employer pensions contribute a small amount monthly, building toward a guaranteed fixed pension for a financially secure retirement.",
+    "benefit": "Rs 1,000 - Rs 5,000 monthly pension",
+    "amount": 5000,
+    "documents": [
+      "Aadhaar card",
+      "Bank account",
+      "Mobile number"
+    ],
+    "whoCan": [
+      "Any Indian citizen aged 18-40 with a bank account",
+      "Especially suited to unorganised sector workers"
+    ],
+    "whoCannot": [
+      "Existing members of statutory social security schemes with employer contribution",
+      "Income-tax payers (as per latest guidelines)"
+    ],
+    "steps": [
+      "Visit your bank branch or net banking portal",
+      "Fill the APY subscription form",
+      "Choose your target monthly pension",
+      "Auto-debit contributions begin from your account"
+    ],
+    "faqs": [
+      {
+        "q": "What happens if I miss a payment?",
+        "a": "A small penalty is added to the next contribution; prolonged default can lead to account closure."
+      },
+      {
+        "q": "Can I choose my pension amount?",
+        "a": "Yes, you can select a guaranteed pension between Rs 1,000 and Rs 5,000 based on your contribution."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 5,
+    "difficulty": "Easy",
+    "rules": {
+      "minAge": 18,
+      "maxAge": 40,
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 75
+  },
+  {
+    "id": "standup-india",
+    "name": "Stand-Up India",
+    "category": "finance",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://www.standupmitra.in/",
+    "dept": "Department of Financial Services",
+    "short": "Bank loans between Rs 10 lakh and Rs 1 crore for first-time entrepreneurs from SC/ST and women categories.",
+    "description": "Stand-Up India helps first-generation entrepreneurs from underrepresented groups start a greenfield enterprise in manufacturing, services or trading, by facilitating bank loans with easier collateral norms.",
+    "benefit": "Rs 10,00,000 - Rs 1,00,00,000 loan",
+    "amount": 1000000,
+    "documents": [
+      "Aadhaar and PAN card",
+      "Business project report",
+      "Caste certificate (if applicable)",
+      "Bank account statement"
+    ],
+    "whoCan": [
+      "SC/ST or women entrepreneurs aged above 18",
+      "First-time business owners setting up a new enterprise"
+    ],
+    "whoCannot": [
+      "Applicants who have defaulted on any bank loan",
+      "Existing business owners seeking working capital only"
+    ],
+    "steps": [
+      "Prepare a business plan for your greenfield venture",
+      "Approach a scheduled commercial bank branch",
+      "Submit the Stand-Up India loan application",
+      "Loan disbursed after project appraisal"
+    ],
+    "faqs": [
+      {
+        "q": "Do I need collateral?",
+        "a": "The scheme encourages collateral-free lending through credit guarantee support, though banks may still ask for some security."
+      },
+      {
+        "q": "Can two partners apply together?",
+        "a": "Yes, if at least 51% of the shareholding is with an SC/ST or woman entrepreneur."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 35,
+    "difficulty": "Moderate",
+    "rules": {
+      "minAge": 18,
+      "occupations": [
+        "business"
+      ],
+      "states": null,
+      "ruralUrban": "any",
+      "womenOrScSt": true
+    },
+    "addedDaysAgo": 100
+  },
+  {
+    "id": "mudra",
+    "name": "Pradhan Mantri Mudra Yojana",
+    "category": "finance",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://www.mudra.org.in/",
+    "dept": "Department of Financial Services",
+    "short": "Collateral-free micro-loans up to Rs 10 lakh for small businesses and self-employed individuals.",
+    "description": "PMMY offers three tiers of collateral-free loans, Shishu, Kishor and Tarun, to micro and small enterprises, helping vendors, artisans and small traders access affordable working capital.",
+    "benefit": "Up to Rs 10,00,000 collateral-free loan",
+    "amount": 1000000,
+    "documents": [
+      "Aadhaar and PAN card",
+      "Business proof or plan",
+      "Bank account statement"
+    ],
+    "whoCan": [
+      "Small business owners and self-employed individuals",
+      "Non-corporate, non-farm micro enterprises"
+    ],
+    "whoCannot": [
+      "Large corporate entities",
+      "Applicants seeking loans purely for agriculture activity"
+    ],
+    "steps": [
+      "Choose the loan tier that fits your business size",
+      "Approach any participating bank or NBFC",
+      "Submit business and identity documents",
+      "Loan sanctioned and disbursed to your account"
+    ],
+    "faqs": [
+      {
+        "q": "What is the difference between the three tiers?",
+        "a": "Shishu covers up to Rs 50,000, Kishor up to Rs 5 lakh, and Tarun up to Rs 10 lakh, based on business maturity."
+      },
+      {
+        "q": "Is there a processing fee?",
+        "a": "Most banks waive processing fees for loans under the Shishu category."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 15,
+    "difficulty": "Easy",
+    "rules": {
+      "minAge": 18,
+      "occupations": [
+        "business"
+      ],
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 55
+  },
+  {
+    "id": "maha-senior-pension",
+    "name": "Maharashtra Senior Citizen Pension Scheme",
+    "category": "senior",
+    "level": "State",
+    "state": "Maharashtra",
+    "officialUrl": null,
+    "dept": "Directorate of Social Justice, Maharashtra",
+    "short": "Monthly pension support of Rs 1,500 for senior citizens without a regular source of income.",
+    "description": "This state scheme provides a modest but reliable monthly pension to elderly residents of Maharashtra who do not have a regular income, helping cover essential living costs.",
+    "benefit": "Rs 1,500 per month",
+    "amount": 1500,
+    "documents": [
+      "Aadhaar card",
+      "Age proof",
+      "Income certificate",
+      "Residence proof of Maharashtra"
+    ],
+    "whoCan": [
+      "Residents of Maharashtra aged 65 and above",
+      "Household income below the state poverty line"
+    ],
+    "whoCannot": [
+      "Senior citizens already receiving a government pension",
+      "Applicants residing outside Maharashtra"
+    ],
+    "steps": [
+      "Visit your local Tehsildar or Setu Kendra office",
+      "Submit the pension application with age and income proof",
+      "Application verified by the revenue department",
+      "Pension credited monthly via DBT"
+    ],
+    "faqs": [
+      {
+        "q": "Can I apply online?",
+        "a": "Yes, applications can also be submitted through the Aaple Sarkar portal for Maharashtra residents."
+      },
+      {
+        "q": "What if my age proof is missing?",
+        "a": "A school leaving certificate or a medical age assessment can be used as an alternate age proof."
+      }
+    ],
+    "deadline": "2026-10-01",
+    "approvalDays": 25,
+    "difficulty": "Moderate",
+    "rules": {
+      "minAge": 65,
+      "maxIncome": 200000,
+      "occupations": [
+        "retired"
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 18
+  },
+  {
+    "id": "disability-pension",
+    "name": "National Disability Pension Scheme",
+    "category": "disability",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": null,
+    "dept": "Ministry of Social Justice and Empowerment",
+    "short": "Monthly financial assistance for persons with 40% or more benchmark disability.",
+    "description": "This scheme provides regular monthly support to persons living with a significant disability, helping offset the additional cost of care, mobility and daily living.",
+    "benefit": "Rs 1,000 - Rs 2,500 per month",
+    "amount": 2500,
+    "documents": [
+      "Aadhaar card",
+      "Disability certificate (40% or more)",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "whoCan": [
+      "Persons with a certified benchmark disability of 40% or more",
+      "Household income within the state-defined limit"
+    ],
+    "whoCannot": [
+      "Persons already receiving a comparable central or state disability pension",
+      "Disability certified below the 40% threshold"
+    ],
+    "steps": [
+      "Obtain a disability certificate from a government medical board",
+      "Apply at the district social welfare office",
+      "Submit income and identity documents",
+      "Pension credited monthly after verification"
+    ],
+    "faqs": [
+      {
+        "q": "How is the disability percentage assessed?",
+        "a": "A government-authorised medical board evaluates and certifies the percentage of disability."
+      },
+      {
+        "q": "Can this be combined with other benefits?",
+        "a": "Yes, in most states this pension can be availed alongside education or employment schemes for persons with disabilities."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 30,
+    "difficulty": "Moderate",
+    "rules": {
+      "maxIncome": 300000,
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any",
+      "disabilityRequired": true
+    },
+    "addedDaysAgo": 33
+  },
+  {
+    "id": "minority-girls-scholarship",
+    "name": "Minority Girls Scholarship",
+    "category": "education",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://scholarships.gov.in/",
+    "dept": "Ministry of Minority Affairs",
+    "short": "Financial assistance for girls from notified minority communities to continue secondary education.",
+    "description": "This scholarship supports girls from notified minority communities through secondary and senior secondary school, easing the financial pressure that often leads to early dropout.",
+    "benefit": "Up to Rs 12,000 per year",
+    "amount": 12000,
+    "documents": [
+      "Aadhaar card",
+      "Minority community certificate",
+      "School enrolment proof",
+      "Income certificate"
+    ],
+    "whoCan": [
+      "Girls from notified minority communities enrolled in school",
+      "Family income below the prescribed ceiling"
+    ],
+    "whoCannot": [
+      "Students not belonging to a notified minority community",
+      "Family income above Rs 2,00,000 per year"
+    ],
+    "steps": [
+      "Apply through the National Scholarship Portal",
+      "Get the school verify enrolment details",
+      "Submit minority and income certificates",
+      "Scholarship disbursed via DBT each term"
+    ],
+    "faqs": [
+      {
+        "q": "Which communities are covered?",
+        "a": "Muslim, Christian, Sikh, Buddhist, Parsi and Jain communities as notified by the ministry."
+      },
+      {
+        "q": "Is this only for government schools?",
+        "a": "No, girls in any recognised government or private school can apply."
+      }
+    ],
+    "deadline": "2026-09-10",
+    "approvalDays": 20,
+    "difficulty": "Easy",
+    "rules": {
+      "maxAge": 18,
+      "gender": "female",
+      "maxIncome": 200000,
+      "occupations": [
+        "student"
+      ],
+      "states": null,
+      "ruralUrban": "any",
+      "minorityRequired": true,
+      "womenOnly": true
+    },
+    "addedDaysAgo": 8
+  },
+  {
+    "id": "startup-seed-fund",
+    "name": "Startup India Seed Fund",
+    "category": "business",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://seedfund.startupindia.gov.in/",
+    "dept": "Department for Promotion of Industry and Internal Trade",
+    "short": "Early-stage financial support up to Rs 50 lakh for validated startups through incubators.",
+    "description": "The Seed Fund Scheme provides early-stage capital to startups for proof of concept, prototype development and market entry, routed through recognised incubators across the country.",
+    "benefit": "Up to Rs 50,00,000 seed funding",
+    "amount": 5000000,
+    "documents": [
+      "Certificate of incorporation",
+      "DPIIT recognition certificate",
+      "Pitch deck / business plan",
+      "PAN of the entity"
+    ],
+    "whoCan": [
+      "DPIIT-recognised startups incorporated within the last 2 years",
+      "Startups with an innovative, scalable business idea"
+    ],
+    "whoCannot": [
+      "Startups older than 2 years at the time of application",
+      "Businesses without DPIIT recognition"
+    ],
+    "steps": [
+      "Get your startup DPIIT-recognised",
+      "Apply through an approved incubator",
+      "Present your business plan to the selection committee",
+      "Funds disbursed in tranches on milestones"
+    ],
+    "faqs": [
+      {
+        "q": "What counts as an incubator here?",
+        "a": "Only incubators approved under the Startup India Seed Fund Scheme can disburse this funding."
+      },
+      {
+        "q": "Is equity taken in exchange?",
+        "a": "Some incubators may take a small equity stake or convertible debentures, depending on the funding structure."
+      }
+    ],
+    "deadline": "2026-11-30",
+    "approvalDays": 50,
+    "difficulty": "Challenging",
+    "rules": {
+      "minAge": 18,
+      "occupations": [
+        "business"
+      ],
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 22
+  },
+  {
+    "id": "nfsa-ration",
+    "name": "National Food Security Ration Card",
+    "category": "welfare",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": "https://nfsa.gov.in/",
+    "dept": "Department of Food and Public Distribution",
+    "short": "Subsidised food grains every month through the public distribution system for eligible households.",
+    "description": "The NFSA ration card entitles eligible households to subsidised rice, wheat and other essential food grains each month through the local fair price shop, protecting food security for low-income families.",
+    "benefit": "5 kg subsidised food grain per person/month",
+    "amount": 0,
+    "documents": [
+      "Aadhaar card of all family members",
+      "Address proof",
+      "Income certificate"
+    ],
+    "whoCan": [
+      "Households falling under Priority or AAY category as per state guidelines",
+      "Families without an existing ration card"
+    ],
+    "whoCannot": [
+      "Households already holding a ration card elsewhere",
+      "Families above the state income ceiling for NFSA coverage"
+    ],
+    "steps": [
+      "Apply at the district food and civil supplies office or online portal",
+      "Submit family and income documents",
+      "Field verification by the local officer",
+      "Ration card issued and linked to fair price shop"
+    ],
+    "faqs": [
+      {
+        "q": "How long does verification take?",
+        "a": "Typically two to three weeks, depending on the state and the volume of applications."
+      },
+      {
+        "q": "Can I transfer my ration card to a new state?",
+        "a": "Yes, the One Nation One Ration Card system allows portability across most states."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 20,
+    "difficulty": "Easy",
+    "rules": {
+      "maxIncome": 300000,
+      "occupations": null,
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 70
+  },
+  {
+    "id": "rojgar-protsahan",
+    "name": "PM Rojgar Protsahan Yojana",
+    "category": "employment",
+    "level": "Central",
+    "state": "All India",
+    "officialUrl": null,
+    "dept": "Ministry of Labour and Employment",
+    "short": "Government contributes the employer share of EPF for new employees, encouraging fresh hiring.",
+    "description": "This scheme incentivises employers to hire new employees by having the government contribute the employer share of EPF and EPS for a defined period, making new job creation more affordable for businesses and improving job seekers chances.",
+    "benefit": "Employer EPF contribution covered for up to 3 years",
+    "amount": 0,
+    "documents": [
+      "Aadhaar card",
+      "UAN (Universal Account Number)",
+      "Offer letter / employment proof",
+      "Bank account details"
+    ],
+    "whoCan": [
+      "New employees earning up to Rs 15,000 per month",
+      "Establishments registered with EPFO"
+    ],
+    "whoCannot": [
+      "Employees already covered under EPF before the scheme window",
+      "Establishments not registered with EPFO"
+    ],
+    "steps": [
+      "Employer registers the establishment on the EPFO portal",
+      "New employee UAN is seeded with Aadhaar",
+      "Employer claims the government contribution monthly",
+      "Benefit continues for the eligible period"
+    ],
+    "faqs": [
+      {
+        "q": "Does the employee need to do anything?",
+        "a": "Mainly ensure their UAN is Aadhaar-seeded; the employer handles the rest of the claim process."
+      },
+      {
+        "q": "Is this available in every sector?",
+        "a": "It applies broadly across formal sector establishments registered with EPFO, with some sector-specific conditions."
+      }
+    ],
+    "deadline": "Ongoing",
+    "approvalDays": 15,
+    "difficulty": "Moderate",
+    "rules": {
+      "minAge": 18,
+      "maxIncome": 180000,
+      "occupations": [
+        "jobseeker",
+        "private"
+      ],
+      "states": null,
+      "ruralUrban": "any"
+    },
+    "addedDaysAgo": 48
+  }
+]

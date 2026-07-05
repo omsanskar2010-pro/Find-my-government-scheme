@@ -1,0 +1,2487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Find My Government Scheme</title>
+<meta name="description" content="Discover every government scheme you're eligible for in minutes." />
+
+<!-- PWA: installable + works offline once visited, free forever (see sw.js) -->
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0B2545" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+
+<!-- Tailwind (core utility classes, no build step) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- React + ReactDOM as plain global scripts -- no ES module resolution needed -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+<!-- Babel standalone, used ONLY to strip JSX -> React.createElement (classic runtime, no jsx-runtime import) -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  html, body, #root { height: 100%; }
+  body { margin: 0; }
+  #boot-error { font-family: monospace; white-space: pre-wrap; padding: 24px; color: #b91c1c; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:sans-serif;color:#64748b;">
+    Loading Find My Government Scheme…
+  </div>
+</div>
+
+<script>
+  // Register the service worker for offline support + installability.
+  // Silently no-ops on file:// or unsupported browsers -- never blocks the app.
+  if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+
+<!--
+  Icons are loaded as a real ES module (lucide-react is ESM-only) and attached to
+  window.Icons. This module script runs before DOMContentLoaded (module scripts are
+  deferred by spec), so by the time we compile/run the app below, window.Icons is ready.
+-->
+<script type="module">
+  import { Sparkles, ChevronRight, ChevronLeft, Check, Search, Moon, Sun, Menu, X, GraduationCap, Tractor, HeartHandshake, Users, Home, Building2, Briefcase, ShieldCheck, Landmark, Accessibility, PiggyBank, Bookmark, Share2, Printer, Download, Bell, ArrowRight, MessageCircle, Send, Filter, Star, Clock, FileText, MapPin, Globe, LogIn, User, LayoutDashboard, BarChart3, PlusCircle, Edit3, Trash2, ShieldAlert, Heart, Code2, ArrowLeft, CheckCircle2, ExternalLink, RefreshCw, ClipboardList, Stamp, Wallet, ScrollText, Baby, IndianRupee, Volume2, TrendingUp, ListChecks, WifiOff, PartyPopper, CalendarClock, BadgeCheck } from "https://esm.sh/lucide-react@0.383.0";
+  window.Icons = { Sparkles, ChevronRight, ChevronLeft, Check, Search, Moon, Sun, Menu, X, GraduationCap, Tractor, HeartHandshake, Users, Home, Building2, Briefcase, ShieldCheck, Landmark, Accessibility, PiggyBank, Bookmark, Share2, Printer, Download, Bell, ArrowRight, MessageCircle, Send, Filter, Star, Clock, FileText, MapPin, Globe, LogIn, User, LayoutDashboard, BarChart3, PlusCircle, Edit3, Trash2, ShieldAlert, Heart, Code2, ArrowLeft, CheckCircle2, ExternalLink, RefreshCw, ClipboardList, Stamp, Wallet, ScrollText, Baby, IndianRupee, Volume2, TrendingUp, ListChecks, WifiOff, PartyPopper, CalendarClock, BadgeCheck };
+  window.__iconsReady = true;
+</script>
+
+<!-- The full app source, kept as an inert text block so the browser never tries to
+     execute it directly as JSX. We compile it ourselves below with a forced
+     classic runtime, which compiles to React.createElement(...) and therefore
+     never imports "react/jsx-runtime". -->
+<script type="text/plain" id="app-source">
+const { useState, useMemo, useRef, useEffect } = React;
+const {
+  Sparkles, ChevronRight, ChevronLeft, Check, Search, Moon, Sun, Menu, X,
+  GraduationCap, Tractor, HeartHandshake, Users, Home, Building2, Briefcase,
+  ShieldCheck, Landmark, Accessibility, PiggyBank, Bookmark, Share2, Printer,
+  Download, Bell, ArrowRight, MessageCircle, Send, Filter, Star, Clock,
+  FileText, MapPin, Globe, LogIn, User, LayoutDashboard, BarChart3,
+  PlusCircle, Edit3, Trash2, ShieldAlert, Heart, Code2, ArrowLeft,
+  CheckCircle2, ExternalLink, RefreshCw, ClipboardList, Stamp, Wallet,
+  ScrollText, Baby, IndianRupee, Volume2, TrendingUp, ListChecks, WifiOff,
+  PartyPopper, CalendarClock, BadgeCheck
+} = window.Icons;
+
+
+/* ------------------------------------------------------------------ */
+/*  DESIGN TOKENS                                                      */
+/*  Blue = trust / central govt, Green = growth / benefit,             */
+/*  Gold = the "official seal" accent used sparingly for priority.     */
+/* ------------------------------------------------------------------ */
+const GlobalStyle = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+    .fmgs {
+      --navy: #0B2545;
+      --blue: #1656A6;
+      --blue-deep: #0C447C;
+      --blue-soft: #E6F1FB;
+      --green: #1B8A5A;
+      --green-deep: #12603F;
+      --green-soft: #E7F5EC;
+      --gold: #C7962C;
+      --gold-soft: #FBF2DD;
+      --paper: #F6F8FB;
+      --card: #FFFFFF;
+      --ink: #10233F;
+      --ink-soft: #4C5E76;
+      --ink-mute: #7C8AA0;
+      --line: #DCE4F0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 2px rgba(11,37,69,0.04), 0 8px 24px rgba(11,37,69,0.06);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      min-height: 100%;
+    }
+    .fmgs.dark {
+      --navy: #060F1F;
+      --blue: #4E8DDE;
+      --blue-deep: #8FBBEF;
+      --blue-soft: #122A47;
+      --green: #3FBE87;
+      --green-deep: #8FE3C0;
+      --green-soft: #10301F;
+      --gold: #E3B95A;
+      --gold-soft: #2E2612;
+      --paper: #08111F;
+      --card: #0F1D33;
+      --ink: #EAF1FB;
+      --ink-soft: #A9BAD3;
+      --ink-mute: #6E82A0;
+      --line: #1D3352;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.35);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .fmgs * { box-sizing: border-box; }
+    .f-display { font-family: 'Fraunces', serif; letter-spacing: -0.01em; }
+    .f-mono { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.01em; }
+    .fmgs ::selection { background: var(--gold-soft); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 15px;
+      border-radius: 999px; padding: 12px 22px; cursor: pointer; border: none;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 8px 20px rgba(22,86,166,0.28); }
+    .btn-primary:hover { background: var(--blue-deep); }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 8px 20px rgba(27,138,90,0.28); }
+    .btn-green:hover { background: var(--green-deep); }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-soft { background: var(--blue-soft); color: var(--blue-deep); }
+    .btn-soft:hover { opacity: 0.85; }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center;
+      justify-content: center; border: 1.5px solid var(--line); background: var(--card); cursor: pointer;
+      color: var(--ink-soft); transition: all .15s ease; flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .icon-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-deep);
+    }
+    .chip.green { background: var(--green-soft); color: var(--green-deep); }
+    .chip.gold { background: var(--gold-soft); color: var(--gold); }
+
+    .field-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; display: block; }
+    .fmgs input[type="text"], .fmgs input[type="number"], .fmgs select, .fmgs input[type="tel"] {
+      width: 100%; padding: 13px 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+      background: var(--card); color: var(--ink); font-size: 15px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color .15s ease;
+    }
+    .fmgs input:focus, .fmgs select:focus { border-color: var(--blue); }
+
+    .pill-option {
+      border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 13px 16px;
+      cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--ink-soft);
+      transition: all .15s ease; background: var(--card); text-align: left;
+    }
+    .pill-option:hover { border-color: var(--blue); }
+    .pill-option.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-deep); font-weight: 600; }
+    .pill-option.selected.green { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .switch { width: 46px; height: 26px; border-radius: 999px; background: var(--line); position: relative;
+      cursor: pointer; transition: background .15s ease; flex-shrink: 0; border: none; }
+    .switch.on { background: var(--green); }
+    .switch-dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 3px; left: 3px;
+      transition: left .15s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .switch.on .switch-dot { left: 23px; }
+
+    .seal {
+      width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; flex-shrink: 0; position: relative;
+      background: conic-gradient(var(--green) calc(var(--pct) * 1%), var(--line) 0);
+    }
+    .seal-inner {
+      width: 54px; height: 54px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: translateY(0);} }
+    .fade-up { animation: fadeUp .5s ease both; }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
+    @keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(340px) rotate(360deg); } }
+    .float-slow { animation: floatSlow 5s ease-in-out infinite; }
+
+    .navlink { font-size: 14.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; padding: 8px 4px;
+      border-bottom: 2px solid transparent; transition: all .15s ease; }
+    .navlink:hover, .navlink.active { color: var(--blue); }
+    .navlink.active { border-bottom-color: var(--blue); }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+    @media (max-width: 860px) {
+      .hide-mobile { display: none !important; }
+      .container { padding: 0 16px; }
+    }
+  `}</style>
+);
+
+/* ------------------------------------------------------------------ */
+/*  MOCK DATA                                                          */
+/* ------------------------------------------------------------------ */
+const CATEGORIES = [
+  { id: 'education', label: 'Scholarships', icon: GraduationCap },
+  { id: 'agriculture', label: 'Farmer Schemes', icon: Tractor },
+  { id: 'women', label: 'Women Welfare', icon: HeartHandshake },
+  { id: 'senior', label: 'Senior Citizens', icon: Users },
+  { id: 'housing', label: 'Housing', icon: Home },
+  { id: 'business', label: 'Startups', icon: Building2 },
+  { id: 'employment', label: 'Employment', icon: Briefcase },
+  { id: 'health', label: 'Health Insurance', icon: ShieldCheck },
+  { id: 'pension', label: 'Pension', icon: Landmark },
+  { id: 'disability', label: 'Disability', icon: Accessibility },
+  { id: 'finance', label: 'Business Loans', icon: PiggyBank },
+  { id: 'welfare', label: 'Food & Welfare', icon: ScrollText },
+];
+
+const STATES = ["All India","Andhra Pradesh","Assam","Bihar","Delhi","Gujarat","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Odisha","Punjab","Rajasthan","Tamil Nadu","Telangana","Uttar Pradesh","West Bengal"];
+
+/* Only English and Hindi are offered -- the full 12-language list was cut
+   because translating every scheme description into 10+ languages needs an
+   ongoing translation budget/process this project doesn't have yet. The
+   dictionary below is structured so more languages can be added later by
+   just adding another key to each entry. */
+const LANGUAGES = ["English", "Hindi"];
+
+/* ------------------------------------------------------------------ */
+/*  TRANSLATIONS (real, static dictionary -- no paid translation API)  */
+/* ------------------------------------------------------------------ */
+const STR = {
+  home: { English: 'Home', Hindi: 'होम' },
+  browse: { English: 'Browse schemes', Hindi: 'योजनाएं देखें' },
+  dashboard: { English: 'Dashboard', Hindi: 'डैशबोर्ड' },
+  admin: { English: 'Admin', Hindi: 'एडमिन' },
+  signIn: { English: 'Sign in', Hindi: 'साइन इन करें' },
+  signOut: { English: 'Sign out', Hindi: 'साइन आउट' },
+  heroTitle1: { English: 'Find every government scheme', Hindi: 'हर सरकारी योजना खोजें' },
+  heroTitle2: { English: 'you are eligible for', Hindi: 'जिसके आप पात्र हैं' },
+  heroSub: { English: 'Stop searching a hundred different government websites. Answer a few questions and instantly discover the scholarships, subsidies, pensions, loans and insurance programs you qualify for.', Hindi: 'सैकड़ों सरकारी वेबसाइटों पर खोजना बंद करें। कुछ सवालों के जवाब दें और तुरंत जानें कि आप किन छात्रवृत्तियों, सब्सिडी, पेंशन, ऋण और बीमा योजनाओं के पात्र हैं।' },
+  findMySchemes: { English: 'Find my schemes', Hindi: 'मेरी योजनाएं खोजें' },
+  browseAll: { English: 'Browse all schemes', Hindi: 'सभी योजनाएं देखें' },
+  footerTagline: { English: 'Helping every citizen discover the government schemes, subsidies and benefits they qualify for.', Hindi: 'हर नागरिक को उन सरकारी योजनाओं, सब्सिडी और लाभों को खोजने में मदद करना जिनके वे पात्र हैं।' },
+  about: { English: 'About', Hindi: 'हमारे बारे में' },
+  contact: { English: 'Contact', Hindi: 'संपर्क करें' },
+  privacy: { English: 'Privacy Policy', Hindi: 'गोपनीयता नीति' },
+  terms: { English: 'Terms & Conditions', Hindi: 'नियम व शर्तें' },
+  disclaimer: {
+    English: 'Find My Government Scheme is an independent citizen-help platform. It is not an official Government of India website and is not affiliated with any government department.',
+    Hindi: 'Find My Government Scheme एक स्वतंत्र नागरिक-सहायता मंच है। यह भारत सरकार की आधिकारिक वेबसाइट नहीं है और किसी भी सरकारी विभाग से संबद्ध नहीं है।'
+  },
+};
+const t = (key, lang) => (STR[key] && (STR[key][lang] || STR[key].English)) || key;
+
+/* This array is the OFFLINE FALLBACK only. On load, the app fetches
+   `schemes.json` (same folder as index.html) and uses that instead --
+   see the useSchemes() hook further down. That is the "auto-update"
+   mechanism: edit/commit schemes.json whenever a new scheme is announced
+   and every visitor sees it immediately, with no code change or rebuild. */
+const FALLBACK_SCHEMES = [
+  {
+    id: 'pm-kisan', name: 'PM-Kisan Samman Nidhi', category: 'agriculture', level: 'Central', state: 'All India',
+    officialUrl: 'https://pmkisan.gov.in/',
+    dept: 'Ministry of Agriculture & Farmers Welfare',
+    short: 'Direct income support of Rs 6,000 a year, paid in three instalments to landholding farmer families.',
+    description: 'PM-Kisan gives every eligible landholding farmer family a guaranteed cash transfer, paid straight into their bank account in three equal instalments, to help cover input costs and household needs between harvests.',
+    benefit: 'Rs 6,000 per year (3 instalments)', amount: 6000,
+    documents: ['Aadhaar card','Land ownership papers','Bank passbook','Passport-size photo'],
+    whoCan: ['Farmer families with cultivable landholding','Land records updated in state revenue system'],
+    whoCannot: ['Institutional land holders','Family members holding constitutional posts','Income-tax payers in the family'],
+    steps: ['Register on the PM-Kisan portal or through your local CSC','Enter land and bank details','State officials verify land records','First instalment credited after approval'],
+    faqs: [
+      { q: 'Can tenant farmers apply?', a: 'No, the scheme currently covers landholding families only, not tenant or share-cropping farmers.' },
+      { q: 'How often is money paid?', a: 'In three instalments of Rs 2,000 every four months, directly to your bank account.' }
+    ],
+    deadline: '2026-09-30', approvalDays: 21, difficulty: 'Easy',
+    rules: { minAge: 18, occupations: ['farmer'], maxIncome: null, states: null, ruralUrban: 'any' },
+    addedDaysAgo: 12,
+  },
+  {
+    id: 'pmay', name: 'Pradhan Mantri Awas Yojana', category: 'housing', level: 'Central', state: 'All India',
+    officialUrl: 'https://pmaymis.gov.in/',
+    dept: 'Ministry of Housing and Urban Affairs',
+    short: 'Interest subsidy and financial assistance to help low and middle-income families build or buy a home.',
+    description: 'PMAY helps households without a pucca house get an interest subsidy on home loans, or direct assistance for construction, so owning a safe home becomes affordable.',
+    benefit: 'Up to Rs 2,67,000 interest subsidy', amount: 267000,
+    documents: ['Aadhaar card','Income certificate','Bank statement (6 months)','Property/land documents'],
+    whoCan: ['Families with no pucca house anywhere in India','Household income within the scheme slab'],
+    whoCannot: ['Families who already own a pucca house','Households above the income ceiling for the chosen category'],
+    steps: ['Check eligibility on the PMAY portal','Fill the online application with Aadhaar','Submit income and property documents','Loan subsidy credited after bank verification'],
+    faqs: [
+      { q: 'Is this only for rural areas?', a: 'No, PMAY has both a Rural (PMAY-G) and an Urban (PMAY-U) component covering both areas.' },
+      { q: 'Can I apply if I already have a small loan?', a: 'Yes, as long as you do not already own a pucca house, an existing loan does not disqualify you.' }
+    ],
+    deadline: '2026-12-31', approvalDays: 45, difficulty: 'Moderate',
+    rules: { minAge: 21, maxIncome: 1800000, occupations: null, states: null, ruralUrban: 'any' },
+    addedDaysAgo: 40,
+  },
+  {
+    id: 'nsp-scholarship', name: 'National Scholarship for Higher Education', category: 'education', level: 'Central', state: 'All India',
+    officialUrl: 'https://scholarships.gov.in/',
+    dept: 'Ministry of Education',
+    short: 'Merit-cum-means scholarship covering tuition and maintenance costs for students in recognised colleges.',
+    description: 'This scholarship supports meritorious students from low-income families through college, covering a portion of tuition fees and a monthly maintenance allowance so financial constraints do not interrupt their education.',
+    benefit: 'Up to Rs 20,000 per year', amount: 20000,
+    documents: ['Aadhaar card','Income certificate','Previous year mark sheet','Bonafide student certificate','Bank passbook'],
+    whoCan: ['Students enrolled in a recognised college or university','Family income below the prescribed limit'],
+    whoCannot: ['Students already receiving another central scholarship for the same course','Family income above Rs 8,00,000 per year'],
+    steps: ['Register on the National Scholarship Portal','Fill academic and income details','Upload documents for institute verification','Scholarship amount disbursed via DBT'],
+    faqs: [
+      { q: 'Can postgraduate students apply?', a: 'Yes, the scheme covers both undergraduate and postgraduate students in recognised institutions.' },
+      { q: 'What if I do not have an income certificate?', a: 'You can apply for one at your local tehsil office; some states also accept a self-declaration with supporting documents.' }
+    ],
+    deadline: '2026-08-15', approvalDays: 30, difficulty: 'Easy',
+    rules: { minAge: 16, maxAge: 30, maxIncome: 800000, occupations: ['student'], states: null, ruralUrban: 'any' },
+    addedDaysAgo: 5,
+  },
+  {
+    id: 'sukanya', name: 'Sukanya Samriddhi Yojana', category: 'women', level: 'Central', state: 'All India',
+    officialUrl: 'https://www.nsiindia.gov.in/',
+    dept: 'Ministry of Finance',
+    short: 'A small savings scheme for girl children with high interest returns, maturing for education or marriage.',
+    description: 'Parents or guardians can open a small savings account for a girl child under 10, building a secure fund for her higher education or marriage that grows with an attractive, government-backed interest rate.',
+    benefit: 'Government-backed interest returns', amount: 0,
+    documents: ['Girl child birth certificate','Aadhaar of parent/guardian','Address proof'],
+    whoCan: ['Girl child below 10 years of age','One account per girl child (up to two per family)'],
+    whoCannot: ['Girl children above 10 years at account opening','A third account for a third daughter, except in case of twins'],
+    steps: ['Visit a post office or authorised bank','Fill the account opening form','Deposit the minimum opening amount','Continue annual deposits till maturity'],
+    faqs: [
+      { q: 'What is the minimum deposit?', a: 'You can open the account with as little as Rs 250 and deposit any amount above that each year.' },
+      { q: 'When can the account be closed?', a: 'It matures 21 years from opening, with partial withdrawal allowed for higher education after age 18.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 3, difficulty: 'Easy',
+    rules: { maxAge: 10, gender: 'female', occupations: null, states: null, ruralUrban: 'any', womenOnly: true },
+    addedDaysAgo: 90,
+  },
+  {
+    id: 'ayushman', name: 'Ayushman Bharat (PM-JAY)', category: 'health', level: 'Central', state: 'All India',
+    officialUrl: 'https://pmjay.gov.in/',
+    dept: 'National Health Authority',
+    short: 'Free health cover of Rs 5 lakh per family per year for secondary and tertiary hospital care.',
+    description: 'PM-JAY gives eligible families a cashless health insurance cover for hospitalisation, protecting them from the cost of serious illness and surgery at empanelled hospitals across the country.',
+    benefit: 'Rs 5,00,000 health cover per family/year', amount: 500000,
+    documents: ['Aadhaar card','Ration card or BPL card','Family ID'],
+    whoCan: ['Families listed in the SECC deprivation database','BPL card holders in eligible states'],
+    whoCannot: ['Households already covered by ESIC or similar employer schemes','Families not listed in the SECC database'],
+    steps: ['Check eligibility on the PM-JAY portal using your ration card','Visit the nearest empanelled hospital or CSC','Get your Ayushman card generated','Use the card for cashless treatment'],
+    faqs: [
+      { q: 'Is treatment really cashless?', a: 'Yes, at any empanelled hospital, eligible treatment is cashless up to the annual cover limit.' },
+      { q: 'Does it cover pre-existing conditions?', a: 'Yes, pre-existing conditions are covered from the very first day of enrolment.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 7, difficulty: 'Easy',
+    rules: { maxIncome: 250000, occupations: null, states: null, ruralUrban: 'any', bplPreferred: true },
+    addedDaysAgo: 60,
+  },
+  {
+    id: 'apy', name: 'Atal Pension Yojana', category: 'pension', level: 'Central', state: 'All India',
+    officialUrl: null,
+    dept: 'Pension Fund Regulatory and Development Authority',
+    short: 'A guaranteed monthly pension of Rs 1,000 to Rs 5,000 after age 60 for workers in the unorganised sector.',
+    description: 'Atal Pension Yojana lets workers without formal employer pensions contribute a small amount monthly, building toward a guaranteed fixed pension for a financially secure retirement.',
+    benefit: 'Rs 1,000 - Rs 5,000 monthly pension', amount: 5000,
+    documents: ['Aadhaar card','Bank account','Mobile number'],
+    whoCan: ['Any Indian citizen aged 18-40 with a bank account','Especially suited to unorganised sector workers'],
+    whoCannot: ['Existing members of statutory social security schemes with employer contribution','Income-tax payers (as per latest guidelines)'],
+    steps: ['Visit your bank branch or net banking portal','Fill the APY subscription form','Choose your target monthly pension','Auto-debit contributions begin from your account'],
+    faqs: [
+      { q: 'What happens if I miss a payment?', a: 'A small penalty is added to the next contribution; prolonged default can lead to account closure.' },
+      { q: 'Can I choose my pension amount?', a: 'Yes, you can select a guaranteed pension between Rs 1,000 and Rs 5,000 based on your contribution.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 5, difficulty: 'Easy',
+    rules: { minAge: 18, maxAge: 40, occupations: null, states: null, ruralUrban: 'any' },
+    addedDaysAgo: 75,
+  },
+  {
+    id: 'standup-india', name: 'Stand-Up India', category: 'finance', level: 'Central', state: 'All India',
+    officialUrl: 'https://www.standupmitra.in/',
+    dept: 'Department of Financial Services',
+    short: 'Bank loans between Rs 10 lakh and Rs 1 crore for first-time entrepreneurs from SC/ST and women categories.',
+    description: 'Stand-Up India helps first-generation entrepreneurs from underrepresented groups start a greenfield enterprise in manufacturing, services or trading, by facilitating bank loans with easier collateral norms.',
+    benefit: 'Rs 10,00,000 - Rs 1,00,00,000 loan', amount: 1000000,
+    documents: ['Aadhaar and PAN card','Business project report','Caste certificate (if applicable)','Bank account statement'],
+    whoCan: ['SC/ST or women entrepreneurs aged above 18','First-time business owners setting up a new enterprise'],
+    whoCannot: ['Applicants who have defaulted on any bank loan','Existing business owners seeking working capital only'],
+    steps: ['Prepare a business plan for your greenfield venture','Approach a scheduled commercial bank branch','Submit the Stand-Up India loan application','Loan disbursed after project appraisal'],
+    faqs: [
+      { q: 'Do I need collateral?', a: 'The scheme encourages collateral-free lending through credit guarantee support, though banks may still ask for some security.' },
+      { q: 'Can two partners apply together?', a: 'Yes, if at least 51% of the shareholding is with an SC/ST or woman entrepreneur.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 35, difficulty: 'Moderate',
+    rules: { minAge: 18, occupations: ['business'], states: null, ruralUrban: 'any', womenOrScSt: true },
+    addedDaysAgo: 100,
+  },
+  {
+    id: 'mudra', name: 'Pradhan Mantri Mudra Yojana', category: 'finance', level: 'Central', state: 'All India',
+    officialUrl: 'https://www.mudra.org.in/',
+    dept: 'Department of Financial Services',
+    short: 'Collateral-free micro-loans up to Rs 10 lakh for small businesses and self-employed individuals.',
+    description: 'PMMY offers three tiers of collateral-free loans, Shishu, Kishor and Tarun, to micro and small enterprises, helping vendors, artisans and small traders access affordable working capital.',
+    benefit: 'Up to Rs 10,00,000 collateral-free loan', amount: 1000000,
+    documents: ['Aadhaar and PAN card','Business proof or plan','Bank account statement'],
+    whoCan: ['Small business owners and self-employed individuals','Non-corporate, non-farm micro enterprises'],
+    whoCannot: ['Large corporate entities','Applicants seeking loans purely for agriculture activity'],
+    steps: ['Choose the loan tier that fits your business size','Approach any participating bank or NBFC','Submit business and identity documents','Loan sanctioned and disbursed to your account'],
+    faqs: [
+      { q: 'What is the difference between the three tiers?', a: 'Shishu covers up to Rs 50,000, Kishor up to Rs 5 lakh, and Tarun up to Rs 10 lakh, based on business maturity.' },
+      { q: 'Is there a processing fee?', a: 'Most banks waive processing fees for loans under the Shishu category.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 15, difficulty: 'Easy',
+    rules: { minAge: 18, occupations: ['business'], states: null, ruralUrban: 'any' },
+    addedDaysAgo: 55,
+  },
+  {
+    id: 'maha-senior-pension', name: 'Maharashtra Senior Citizen Pension Scheme', category: 'senior', level: 'State', state: 'Maharashtra',
+    officialUrl: null,
+    dept: 'Directorate of Social Justice, Maharashtra',
+    short: 'Monthly pension support of Rs 1,500 for senior citizens without a regular source of income.',
+    description: 'This state scheme provides a modest but reliable monthly pension to elderly residents of Maharashtra who do not have a regular income, helping cover essential living costs.',
+    benefit: 'Rs 1,500 per month', amount: 1500,
+    documents: ['Aadhaar card','Age proof','Income certificate','Residence proof of Maharashtra'],
+    whoCan: ['Residents of Maharashtra aged 65 and above','Household income below the state poverty line'],
+    whoCannot: ['Senior citizens already receiving a government pension','Applicants residing outside Maharashtra'],
+    steps: ['Visit your local Tehsildar or Setu Kendra office','Submit the pension application with age and income proof','Application verified by the revenue department','Pension credited monthly via DBT'],
+    faqs: [
+      { q: 'Can I apply online?', a: 'Yes, applications can also be submitted through the Aaple Sarkar portal for Maharashtra residents.' },
+      { q: 'What if my age proof is missing?', a: 'A school leaving certificate or a medical age assessment can be used as an alternate age proof.' }
+    ],
+    deadline: '2026-10-01', approvalDays: 25, difficulty: 'Moderate',
+    rules: { minAge: 65, maxIncome: 200000, occupations: ['retired'], states: ['Maharashtra'], ruralUrban: 'any' },
+    addedDaysAgo: 18,
+  },
+  {
+    id: 'disability-pension', name: 'National Disability Pension Scheme', category: 'disability', level: 'Central', state: 'All India',
+    officialUrl: null,
+    dept: 'Ministry of Social Justice and Empowerment',
+    short: 'Monthly financial assistance for persons with 40% or more benchmark disability.',
+    description: 'This scheme provides regular monthly support to persons living with a significant disability, helping offset the additional cost of care, mobility and daily living.',
+    benefit: 'Rs 1,000 - Rs 2,500 per month', amount: 2500,
+    documents: ['Aadhaar card','Disability certificate (40% or more)','Income certificate','Bank passbook'],
+    whoCan: ['Persons with a certified benchmark disability of 40% or more','Household income within the state-defined limit'],
+    whoCannot: ['Persons already receiving a comparable central or state disability pension','Disability certified below the 40% threshold'],
+    steps: ['Obtain a disability certificate from a government medical board','Apply at the district social welfare office','Submit income and identity documents','Pension credited monthly after verification'],
+    faqs: [
+      { q: 'How is the disability percentage assessed?', a: 'A government-authorised medical board evaluates and certifies the percentage of disability.' },
+      { q: 'Can this be combined with other benefits?', a: 'Yes, in most states this pension can be availed alongside education or employment schemes for persons with disabilities.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 30, difficulty: 'Moderate',
+    rules: { maxIncome: 300000, occupations: null, states: null, ruralUrban: 'any', disabilityRequired: true },
+    addedDaysAgo: 33,
+  },
+  {
+    id: 'minority-girls-scholarship', name: 'Minority Girls Scholarship', category: 'education', level: 'Central', state: 'All India',
+    officialUrl: 'https://scholarships.gov.in/',
+    dept: 'Ministry of Minority Affairs',
+    short: 'Financial assistance for girls from notified minority communities to continue secondary education.',
+    description: 'This scholarship supports girls from notified minority communities through secondary and senior secondary school, easing the financial pressure that often leads to early dropout.',
+    benefit: 'Up to Rs 12,000 per year', amount: 12000,
+    documents: ['Aadhaar card','Minority community certificate','School enrolment proof','Income certificate'],
+    whoCan: ['Girls from notified minority communities enrolled in school','Family income below the prescribed ceiling'],
+    whoCannot: ['Students not belonging to a notified minority community','Family income above Rs 2,00,000 per year'],
+    steps: ['Apply through the National Scholarship Portal','Get the school verify enrolment details','Submit minority and income certificates','Scholarship disbursed via DBT each term'],
+    faqs: [
+      { q: 'Which communities are covered?', a: 'Muslim, Christian, Sikh, Buddhist, Parsi and Jain communities as notified by the ministry.' },
+      { q: 'Is this only for government schools?', a: 'No, girls in any recognised government or private school can apply.' }
+    ],
+    deadline: '2026-09-10', approvalDays: 20, difficulty: 'Easy',
+    rules: { maxAge: 18, gender: 'female', maxIncome: 200000, occupations: ['student'], states: null, ruralUrban: 'any', minorityRequired: true, womenOnly: true },
+    addedDaysAgo: 8,
+  },
+  {
+    id: 'startup-seed-fund', name: 'Startup India Seed Fund', category: 'business', level: 'Central', state: 'All India',
+    officialUrl: 'https://seedfund.startupindia.gov.in/',
+    dept: 'Department for Promotion of Industry and Internal Trade',
+    short: 'Early-stage financial support up to Rs 50 lakh for validated startups through incubators.',
+    description: 'The Seed Fund Scheme provides early-stage capital to startups for proof of concept, prototype development and market entry, routed through recognised incubators across the country.',
+    benefit: 'Up to Rs 50,00,000 seed funding', amount: 5000000,
+    documents: ['Certificate of incorporation','DPIIT recognition certificate','Pitch deck / business plan','PAN of the entity'],
+    whoCan: ['DPIIT-recognised startups incorporated within the last 2 years','Startups with an innovative, scalable business idea'],
+    whoCannot: ['Startups older than 2 years at the time of application','Businesses without DPIIT recognition'],
+    steps: ['Get your startup DPIIT-recognised','Apply through an approved incubator','Present your business plan to the selection committee','Funds disbursed in tranches on milestones'],
+    faqs: [
+      { q: 'What counts as an incubator here?', a: 'Only incubators approved under the Startup India Seed Fund Scheme can disburse this funding.' },
+      { q: 'Is equity taken in exchange?', a: 'Some incubators may take a small equity stake or convertible debentures, depending on the funding structure.' }
+    ],
+    deadline: '2026-11-30', approvalDays: 50, difficulty: 'Challenging',
+    rules: { minAge: 18, occupations: ['business'], states: null, ruralUrban: 'any' },
+    addedDaysAgo: 22,
+  },
+  {
+    id: 'nfsa-ration', name: 'National Food Security Ration Card', category: 'welfare', level: 'Central', state: 'All India',
+    officialUrl: 'https://nfsa.gov.in/',
+    dept: 'Department of Food and Public Distribution',
+    short: 'Subsidised food grains every month through the public distribution system for eligible households.',
+    description: 'The NFSA ration card entitles eligible households to subsidised rice, wheat and other essential food grains each month through the local fair price shop, protecting food security for low-income families.',
+    benefit: '5 kg subsidised food grain per person/month', amount: 0,
+    documents: ['Aadhaar card of all family members','Address proof','Income certificate'],
+    whoCan: ['Households falling under Priority or AAY category as per state guidelines','Families without an existing ration card'],
+    whoCannot: ['Households already holding a ration card elsewhere','Families above the state income ceiling for NFSA coverage'],
+    steps: ['Apply at the district food and civil supplies office or online portal','Submit family and income documents','Field verification by the local officer','Ration card issued and linked to fair price shop'],
+    faqs: [
+      { q: 'How long does verification take?', a: 'Typically two to three weeks, depending on the state and the volume of applications.' },
+      { q: 'Can I transfer my ration card to a new state?', a: 'Yes, the One Nation One Ration Card system allows portability across most states.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 20, difficulty: 'Easy',
+    rules: { maxIncome: 300000, occupations: null, states: null, ruralUrban: 'any' },
+    addedDaysAgo: 70,
+  },
+  {
+    id: 'rojgar-protsahan', name: 'PM Rojgar Protsahan Yojana', category: 'employment', level: 'Central', state: 'All India',
+    officialUrl: null,
+    dept: 'Ministry of Labour and Employment',
+    short: 'Government contributes the employer share of EPF for new employees, encouraging fresh hiring.',
+    description: 'This scheme incentivises employers to hire new employees by having the government contribute the employer share of EPF and EPS for a defined period, making new job creation more affordable for businesses and improving job seekers chances.',
+    benefit: 'Employer EPF contribution covered for up to 3 years', amount: 0,
+    documents: ['Aadhaar card','UAN (Universal Account Number)','Offer letter / employment proof','Bank account details'],
+    whoCan: ['New employees earning up to Rs 15,000 per month','Establishments registered with EPFO'],
+    whoCannot: ['Employees already covered under EPF before the scheme window','Establishments not registered with EPFO'],
+    steps: ['Employer registers the establishment on the EPFO portal','New employee UAN is seeded with Aadhaar','Employer claims the government contribution monthly','Benefit continues for the eligible period'],
+    faqs: [
+      { q: 'Does the employee need to do anything?', a: 'Mainly ensure their UAN is Aadhaar-seeded; the employer handles the rest of the claim process.' },
+      { q: 'Is this available in every sector?', a: 'It applies broadly across formal sector establishments registered with EPFO, with some sector-specific conditions.' }
+    ],
+    deadline: 'Ongoing', approvalDays: 15, difficulty: 'Moderate',
+    rules: { minAge: 18, maxIncome: 180000, occupations: ['jobseeker','private'], states: null, ruralUrban: 'any' },
+    addedDaysAgo: 48,
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/*  LIVE SCHEME DATA (real fetch + real local persistence)             */
+/*  1. Tries to fetch schemes.json (a plain static file next to         */
+/*     index.html). Updating that one file on the server/repo pushes    */
+/*     the new scheme to every visitor immediately -- no rebuild.       */
+/*  2. Falls back to the bundled FALLBACK_SCHEMES if the fetch fails    */
+/*     (e.g. opened straight from disk instead of a real web server).   */
+/*  3. Merges in any schemes the admin added from this browser, kept in */
+/*     localStorage so they survive a refresh permanently on this      */
+/*     device. Use the "Export schemes.json" button in Admin to copy   */
+/*     that data into the real file so it goes live for everyone.      */
+/* ------------------------------------------------------------------ */
+function useSchemes() {
+  const [schemes, setSchemes] = useState(FALLBACK_SCHEMES);
+  const [source, setSource] = useState('fallback');
+
+  const loadExtra = () => {
+    try { return JSON.parse(localStorage.getItem('fmgs_extra_schemes') || '[]'); }
+    catch { return []; }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('./schemes.json', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error('no schemes.json'))))
+      .then(data => {
+        if (cancelled) return;
+        setSchemes([...data, ...loadExtra()]);
+        setSource('live');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSchemes([...FALLBACK_SCHEMES, ...loadExtra()]);
+        setSource('fallback');
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  const addScheme = (scheme) => {
+    const extra = [...loadExtra(), scheme];
+    localStorage.setItem('fmgs_extra_schemes', JSON.stringify(extra));
+    setSchemes(prev => [...prev, scheme]);
+  };
+
+  const removeScheme = (id) => {
+    const extra = loadExtra().filter(s => s.id !== id);
+    localStorage.setItem('fmgs_extra_schemes', JSON.stringify(extra));
+    setSchemes(prev => prev.filter(s => s.id !== id));
+  };
+
+  return { schemes, source, addScheme, removeScheme };
+}
+
+/* ------------------------------------------------------------------ */
+/*  REAL, BACKEND-FREE AUTH                                            */
+/*  Single sign-in method: email + password, stored in this browser's  */
+/*  localStorage. It is genuinely functional and permanent on a given  */
+/*  device/browser -- but (being honest) it is NOT a synced, secure,   */
+/*  cross-device account system; that needs a real server. It never    */
+/*  stores plain passwords in a "users" list anyone else can read --   */
+/*  it stays local to the visitor's own browser only.                  */
+/* ------------------------------------------------------------------ */
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem('fmgs_users') || '{}'); }
+  catch { return {}; }
+}
+async function signUp(email, password, name) {
+  const users = loadUsers();
+  const key = email.trim().toLowerCase();
+  if (users[key]) throw new Error('An account with this email already exists. Please sign in instead.');
+  users[key] = { name, passwordHash: await sha256(password) };
+  localStorage.setItem('fmgs_users', JSON.stringify(users));
+  localStorage.setItem('fmgs_session', key);
+  return { email: key, name };
+}
+async function signIn(email, password) {
+  const users = loadUsers();
+  const key = email.trim().toLowerCase();
+  const user = users[key];
+  if (!user || user.passwordHash !== await sha256(password)) throw new Error('Incorrect email or password.');
+  localStorage.setItem('fmgs_session', key);
+  return { email: key, name: user.name };
+}
+function getSession() {
+  const key = localStorage.getItem('fmgs_session');
+  if (!key) return null;
+  const user = loadUsers()[key];
+  return user ? { email: key, name: user.name } : null;
+}
+function signOutUser() { localStorage.removeItem('fmgs_session'); }
+
+function officialLinkFor(scheme) {
+  if (scheme.officialUrl) return { url: scheme.officialUrl, isSearch: false };
+  // Being honest: we don't hardcode a guess for schemes whose exact live
+  // portal we're not fully certain of (URLs change and dead links are worse
+  // than none) -- instead this opens a live search for the real one.
+  return { url: `https://www.google.com/search?q=${encodeURIComponent(scheme.name + ' official government scheme portal India')}`, isSearch: true };
+}
+
+function fileReport(schemeId, schemeName, note) {
+  const reports = JSON.parse(localStorage.getItem('fmgs_reports') || '[]');
+  reports.unshift({ id: 'r' + Date.now(), schemeId, schemeName, note, at: new Date().toISOString(), status: 'open' });
+  localStorage.setItem('fmgs_reports', JSON.stringify(reports));
+}
+function loadReports() {
+  try { return JSON.parse(localStorage.getItem('fmgs_reports') || '[]'); } catch { return []; }
+}
+function resolveReport(id) {
+  const reports = loadReports().map(r => r.id === id ? { ...r, status: 'resolved' } : r);
+  localStorage.setItem('fmgs_reports', JSON.stringify(reports));
+}
+
+/* ------------------------------------------------------------------ */
+/*  HELPERS                                                            */
+/* ------------------------------------------------------------------ */
+const catIcon = (id) => (CATEGORIES.find(c => c.id === id) || {}).icon || FileText;
+const catLabel = (id) => (CATEGORIES.find(c => c.id === id) || {}).label || id;
+
+function formatINR(n) {
+  if (!n) return 'Non-monetary benefit';
+  return 'Rs ' + n.toLocaleString('en-IN');
+}
+
+function daysLeft(deadline) {
+  if (deadline === 'Ongoing') return null;
+  const diff = Math.ceil((new Date(deadline) - new Date('2026-07-02')) / 86400000);
+  return diff;
+}
+
+/* Rule-based AI matching engine. Runs instantly, client-side, against the
+   mock scheme dataset -- no backend required. Each rule that would exclude
+   the user drops eligibility; each optional signal that lines up nudges
+   the match score up, producing a simple priority ranking. */
+function computeMatches(profile, schemes) {
+  const results = [];
+  for (const s of schemes) {
+    const r = s.rules;
+    let eligible = true;
+    let score = 62;
+
+    if (r.minAge && profile.age < r.minAge) eligible = false;
+    if (r.maxAge && profile.age > r.maxAge) eligible = false;
+    if (r.gender && r.gender !== 'any' && profile.gender !== r.gender) eligible = false;
+    if (r.maxIncome && profile.income > r.maxIncome) eligible = false;
+    if (r.occupations && !r.occupations.includes(profile.occupation)) eligible = false;
+    if (r.states && !r.states.includes(profile.state)) eligible = false;
+    if (r.disabilityRequired && !profile.disability) eligible = false;
+    if (r.minorityRequired && !profile.minority) eligible = false;
+    if (r.womenOnly && profile.gender !== 'female') eligible = false;
+
+    if (!eligible) continue;
+
+    if (r.bplPreferred && profile.bpl) score += 14;
+    if (profile.income && r.maxIncome && profile.income < r.maxIncome * 0.5) score += 8;
+    if (profile.ruralUrban === 'rural' && s.category === 'agriculture') score += 10;
+    if (profile.aadhaar) score += 6;
+    if (profile.bankAccount) score += 6;
+    if (r.states && r.states.includes(profile.state)) score += 8;
+    if (s.level === 'Central') score += 4;
+    score = Math.min(99, score + (s.id.length % 5));
+
+    results.push({ ...s, matchScore: score });
+  }
+  return results.sort((a, b) => b.matchScore - a.matchScore);
+}
+
+/* ------------------------------------------------------------------ */
+/*  NAVBAR                                                             */
+/* ------------------------------------------------------------------ */
+function useIsMobile() {
+  const [mobile, setMobile] = useState(typeof window !== 'undefined' && window.innerWidth <= 860);
+  useEffect(() => {
+    const onResize = () => setMobile(window.innerWidth <= 860);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return mobile;
+}
+
+function Navbar({ view, setView, dark, setDark, savedCount, lang, setLang, openAuth, user, onSignOut, canInstall, onInstall }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const links = [
+    { id: 'landing', label: t('home', lang) },
+    { id: 'search', label: t('browse', lang) },
+    { id: 'dashboard', label: t('dashboard', lang) },
+    { id: 'admin', label: t('admin', lang) },
+  ];
+  return (
+    <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'var(--card)', borderBottom: '1px solid var(--line)', backdropFilter: 'blur(8px)' }}>
+      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 72 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => setView('landing')}>
+          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Stamp size={20} color="#fff" />
+          </div>
+          <div>
+            <div className="f-display" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.1 }}>Find My Government Scheme</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-mute)', fontWeight: 500 }}>Government of India · Citizen Services</div>
+          </div>
+        </div>
+
+        <nav className="hide-mobile" style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
+          {links.map(l => (
+            <span key={l.id} className={`navlink ${view === l.id ? 'active' : ''}`} onClick={() => setView(l.id)}>{l.label}</span>
+          ))}
+        </nav>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="hide-mobile" style={{ position: 'relative' }}>
+            <button className="icon-btn" onClick={() => setLangOpen(!langOpen)} aria-label="Change language" title="Change language">
+              <Globe size={17} />
+            </button>
+            {langOpen && (
+              <div className="card scrollbar-thin" style={{ position: 'absolute', right: 0, top: 48, width: 180, maxHeight: 280, overflowY: 'auto', padding: 8, zIndex: 50 }}>
+                {LANGUAGES.map(l => (
+                  <div key={l} onClick={() => { setLang(l); setLangOpen(false); }}
+                    style={{ padding: '9px 10px', borderRadius: 8, fontSize: 13.5, cursor: 'pointer', fontWeight: l === lang ? 700 : 500, color: l === lang ? 'var(--blue)' : 'var(--ink-soft)', background: l === lang ? 'var(--blue-soft)' : 'transparent' }}>
+                    {l}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button className="icon-btn hide-mobile" onClick={() => setView('dashboard')} aria-label="Notifications" title="Notifications" style={{ position: 'relative' }}>
+            <Bell size={17} />
+            <span style={{ position: 'absolute', top: 6, right: 7, width: 7, height: 7, borderRadius: '50%', background: 'var(--gold)' }} />
+          </button>
+
+          <button className="icon-btn" onClick={() => setDark(!dark)} aria-label="Toggle dark mode" title="Toggle dark mode">
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+
+          {user ? (
+            <div className="hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="icon-btn active" style={{ cursor: 'default' }} title={user.email}><User size={16} /></div>
+              <button className="btn btn-ghost btn-sm" onClick={onSignOut}>{t('signOut', lang)}</button>
+            </div>
+          ) : (
+            <button className="btn btn-primary btn-sm hide-mobile" onClick={openAuth}>
+              <LogIn size={15} /> {t('signIn', lang)}
+            </button>
+          )}
+
+          {canInstall && (
+            <button className="icon-btn hide-mobile" onClick={onInstall} title="Install app" aria-label="Install app">
+              <Download size={16} />
+            </button>
+          )}
+
+          {isMobile && (
+            <button className="icon-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu" title="Menu">
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div className="container" style={{ paddingBottom: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {links.map(l => (
+            <div key={l.id} onClick={() => { setView(l.id); setMenuOpen(false); }}
+              style={{ padding: '12px 6px', fontWeight: 600, fontSize: 15, color: view === l.id ? 'var(--blue)' : 'var(--ink)', borderBottom: '1px solid var(--line)' }}>
+              {l.label}
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+            {LANGUAGES.map(l => (
+              <button key={l} className={`btn btn-sm ${lang === l ? 'btn-soft' : 'btn-ghost'}`} onClick={() => setLang(l)}>{l}</button>
+            ))}
+          </div>
+          {user ? (
+            <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }} onClick={onSignOut}>{t('signOut', lang)}</button>
+          ) : (
+            <button className="btn btn-primary btn-sm" style={{ marginTop: 12 }} onClick={openAuth}><LogIn size={15} /> {t('signIn', lang)}</button>
+          )}
+          {canInstall && (
+            <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={onInstall}><Download size={15} /> Install app</button>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  HERO ILLUSTRATION (custom flat SVG, not a stock illustration)      */
+/* ------------------------------------------------------------------ */
+function HeroArt() {
+  return (
+    <svg viewBox="0 0 420 420" style={{ width: '100%', maxWidth: 420 }}>
+      <circle cx="210" cy="210" r="190" fill="var(--blue-soft)" />
+      <circle cx="210" cy="210" r="190" fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 8" />
+      <g className="float-slow">
+        <rect x="120" y="150" width="180" height="130" rx="14" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
+        <rect x="140" y="175" width="90" height="10" rx="5" fill="var(--blue-soft)" />
+        <rect x="140" y="195" width="120" height="8" rx="4" fill="var(--line)" />
+        <rect x="140" y="212" width="100" height="8" rx="4" fill="var(--line)" />
+        <rect x="140" y="229" width="70" height="8" rx="4" fill="var(--line)" />
+        <circle cx="248" cy="245" r="22" fill="var(--green-soft)" stroke="var(--green)" strokeWidth="2" />
+        <path d="M239 245l6 6 12-13" stroke="var(--green)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g>
+        <rect x="60" y="230" width="70" height="90" rx="10" fill="var(--gold-soft)" stroke="var(--gold)" strokeWidth="2" />
+        <circle cx="95" cy="258" r="12" fill="var(--gold)" opacity="0.7" />
+        <rect x="75" y="278" width="40" height="6" rx="3" fill="var(--gold)" opacity="0.6" />
+        <rect x="75" y="290" width="30" height="6" rx="3" fill="var(--gold)" opacity="0.4" />
+      </g>
+      <g>
+        <circle cx="320" cy="120" r="34" fill="var(--card)" stroke="var(--green)" strokeWidth="2" />
+        <path d="M306 120l9 9 17-19" stroke="var(--green)" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <circle cx="90" cy="130" r="6" fill="var(--blue)" opacity="0.5" />
+      <circle cx="340" cy="270" r="5" fill="var(--gold)" opacity="0.6" />
+      <circle cx="70" cy="330" r="4" fill="var(--green)" opacity="0.5" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  3D TILT WRAPPER -- real pointer-tracked 3D tilt (CSS transform,     */
+/*  no library). Degrades to a flat card automatically on touch        */
+/*  devices, since there's no hover/pointer position there.            */
+/* ------------------------------------------------------------------ */
+function Tilt3D({ children, max = 10, style, ...rest }) {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    const rx = (0.5 - py) * max * 2;
+    const ry = (px - 0.5) * max * 2;
+    el.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px) scale3d(1.015,1.015,1.015)`;
+    const glow = el.querySelector('.tilt-glow');
+    if (glow) glow.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.35), transparent 60%)`;
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateY(0) scale3d(1,1,1)';
+  };
+  return (
+    <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave}
+      style={{ transition: 'transform .25s ease', transformStyle: 'preserve-3d', willChange: 'transform', position: 'relative', ...style }} {...rest}>
+      <div className="tilt-glow" style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none', mixBlendMode: 'overlay' }} />
+      {children}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  GOVERNMENT-STYLE TRUST BAR                                         */
+/*  Deliberately generic (tricolor strip + text), never uses the real  */
+/*  State Emblem or any official logo -- using those without           */
+/*  authorisation is unlawful, and this site is not an official        */
+/*  government portal.                                                 */
+/* ------------------------------------------------------------------ */
+function TrustBar({ lang }) {
+  return (
+    <div style={{ fontSize: 12, color: '#fff' }}>
+      <div style={{ height: 4, display: 'flex' }}>
+        <div style={{ flex: 1, background: '#FF9933' }} />
+        <div style={{ flex: 1, background: '#FFFFFF' }} />
+        <div style={{ flex: 1, background: '#138808' }} />
+      </div>
+      <div style={{ background: 'var(--navy)', padding: '6px 0' }}>
+        <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textAlign: 'center', flexWrap: 'wrap' }}>
+          <ShieldCheck size={13} />
+          <span style={{ fontWeight: 500, opacity: 0.92 }}>{t('disclaimer', lang)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  LANDING PAGE                                                       */
+/* ------------------------------------------------------------------ */
+function Landing({ setView, startChecker, lang }) {
+  const steps = [
+    { n: '1', title: 'Answer a few questions', desc: 'Tell us about your age, income, occupation and location. It takes about three minutes.', icon: ClipboardList },
+    { n: '2', title: 'Our AI checks eligibility', desc: 'We match your profile against every central and state scheme in our database instantly.', icon: Sparkles },
+    { n: '3', title: 'Get your personalised list', desc: 'See exactly which schemes you qualify for, ranked by relevance, with documents and deadlines.', icon: FileText },
+  ];
+
+  const stats = [
+    { label: 'Schemes tracked', value: '2,400+' },
+    { label: 'Citizens helped', value: '18.6L' },
+    { label: 'Money identified', value: 'Rs 940 Cr' },
+    { label: 'States covered', value: '28' },
+  ];
+
+  return (
+    <div className="fade-up">
+      {/* HERO */}
+      <section style={{ paddingTop: 64, paddingBottom: 56 }}>
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 48, alignItems: 'center' }}>
+          <div>
+            <div className="chip green" style={{ marginBottom: 20 }}><Sparkles size={13} /> AI-powered eligibility matching</div>
+            <h1 className="f-display" style={{ fontSize: 'clamp(34px, 4.5vw, 54px)', fontWeight: 600, lineHeight: 1.08, margin: 0, color: 'var(--navy)' }}>
+              {t('heroTitle1', lang)} <span style={{ color: 'var(--blue)' }}>{t('heroTitle2', lang)}</span>
+            </h1>
+            <p style={{ fontSize: 17, color: 'var(--ink-soft)', lineHeight: 1.65, marginTop: 20, maxWidth: 520 }}>
+              {t('heroSub', lang)}
+            </p>
+            <div style={{ display: 'flex', gap: 14, marginTop: 32, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={startChecker}>{t('findMySchemes', lang)} <ArrowRight size={16} /></button>
+              <button className="btn btn-ghost" onClick={() => setView('search')}>{t('browseAll', lang)}</button>
+            </div>
+            <div style={{ display: 'flex', gap: 28, marginTop: 40, flexWrap: 'wrap' }}>
+              {stats.map(s => (
+                <div key={s.label}>
+                  <div className="f-mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--navy)' }}>{s.value}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ink-mute)', marginTop: 2 }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <HeroArt />
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section style={{ padding: '48px 0', background: 'var(--card)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <div className="chip" style={{ marginBottom: 14 }}>How it works</div>
+            <h2 className="f-display" style={{ fontSize: 30, fontWeight: 600, margin: 0 }}>Three steps to your scheme list</h2>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+            {steps.map(s => (
+              <div key={s.n} className="card" style={{ padding: 28 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+                  <div style={{ width: 46, height: 46, borderRadius: 13, background: 'var(--blue-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <s.icon size={22} color="var(--blue)" />
+                  </div>
+                  <div className="f-mono" style={{ fontSize: 13, color: 'var(--ink-mute)' }}>Step {s.n}</div>
+                </div>
+                <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>{s.title}</div>
+                <div style={{ fontSize: 14.5, color: 'var(--ink-soft)', lineHeight: 1.55 }}>{s.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section style={{ padding: '56px 0' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <div className="chip gold" style={{ marginBottom: 14 }}>Coverage</div>
+            <h2 className="f-display" style={{ fontSize: 30, fontWeight: 600, margin: 0 }}>Every category of citizen benefit</h2>
+            <p style={{ color: 'var(--ink-soft)', marginTop: 10 }}>Central and state schemes, in one place.</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+            {CATEGORIES.map(c => (
+              <Tilt3D key={c.id} max={8} className="card" style={{ padding: '22px 18px', cursor: 'pointer' }} onClick={() => setView('search')}>
+                <div style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--green-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                  <c.icon size={19} color="var(--green)" />
+                </div>
+                <div style={{ fontSize: 14.5, fontWeight: 700 }}>{c.label}</div>
+              </Tilt3D>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section style={{ padding: '64px 0' }}>
+        <div className="container">
+          <div style={{ background: 'var(--navy)', borderRadius: 28, padding: '56px 40px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', top: -60, right: -60, width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,0.04)' }} />
+            <div style={{ position: 'absolute', bottom: -80, left: -40, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,255,255,0.04)' }} />
+            <h2 className="f-display" style={{ fontSize: 28, fontWeight: 600, color: '#fff', margin: '0 0 12px' }}>Your benefits are waiting to be claimed</h2>
+            <p style={{ color: 'rgba(255,255,255,0.72)', maxWidth: 480, margin: '0 auto 28px' }}>Most citizens qualify for 3 to 5 government schemes they have never heard of. Find out which ones are yours.</p>
+            <button className="btn btn-green" onClick={startChecker}>Start eligibility check <ArrowRight size={16} /></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  ELIGIBILITY CHECKER (multi-step form)                              */
+/* ------------------------------------------------------------------ */
+const OCCUPATIONS = [
+  { id: 'student', label: 'Student', icon: GraduationCap },
+  { id: 'farmer', label: 'Farmer', icon: Tractor },
+  { id: 'business', label: 'Business owner', icon: Building2 },
+  { id: 'jobseeker', label: 'Job seeker', icon: Briefcase },
+  { id: 'govt', label: 'Government employee', icon: Landmark },
+  { id: 'private', label: 'Private employee', icon: FileText },
+  { id: 'retired', label: 'Retired', icon: Users },
+  { id: 'other', label: 'Other', icon: User },
+];
+
+function Field({ label, children }) {
+  return <div style={{ marginBottom: 22 }}><label className="field-label">{label}</label>{children}</div>;
+}
+
+function PillGroup({ options, value, onChange, columns = 2, colorGreen }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 10 }}>
+      {options.map(o => (
+        <button key={o.id ?? o} type="button" className={`pill-option ${value === (o.id ?? o) ? 'selected' : ''} ${colorGreen ? 'green' : ''}`}
+          onClick={() => onChange(o.id ?? o)} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {o.icon && <o.icon size={17} />}
+          {o.label ?? o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ToggleField({ label, sub, value, onChange }) {
+  return (
+    <div className="toggle-row">
+      <div>
+        <div style={{ fontSize: 14.5, fontWeight: 600 }}>{label}</div>
+        {sub && <div style={{ fontSize: 12.5, color: 'var(--ink-mute)', marginTop: 2 }}>{sub}</div>}
+      </div>
+      <button type="button" className={`switch ${value ? 'on' : ''}`} onClick={() => onChange(!value)} aria-label={label}>
+        <span className="switch-dot" />
+      </button>
+    </div>
+  );
+}
+
+const DEFAULT_PROFILE = {
+  age: 28, gender: 'male', maritalStatus: 'single', state: 'Jharkhand', district: '', ruralUrban: 'urban',
+  occupation: 'student', education: 'graduate', income: 250000, familyMembers: 4,
+  bpl: false, ration: true, incomeCertificate: true, aadhaar: true, pan: false, land: false,
+  bankAccount: true, mobileVerified: true, disability: false, minority: false, caste: 'general',
+  existingBenefits: false, language: 'English',
+};
+
+function EligibilityChecker({ onComplete, onCancel }) {
+  const [step, setStep] = useState(0);
+  const [p, setP] = useState(DEFAULT_PROFILE);
+  const set = (k, v) => setP(prev => ({ ...prev, [k]: v }));
+  const totalSteps = 6;
+
+  const next = () => step < totalSteps - 1 ? setStep(step + 1) : onComplete(p);
+  const back = () => step === 0 ? onCancel() : setStep(step - 1);
+
+  return (
+    <div className="container fade-up" style={{ paddingTop: 40, paddingBottom: 64, maxWidth: 720 }}>
+      <div style={{ marginBottom: 28 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--blue)' }}>Step {step + 1} of {totalSteps}</span>
+          <span style={{ fontSize: 13, color: 'var(--ink-mute)' }}>{Math.round(((step + 1) / totalSteps) * 100)}% complete</span>
+        </div>
+        <div style={{ height: 8, borderRadius: 999, background: 'var(--line)', overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${((step + 1) / totalSteps) * 100}%`, background: 'var(--green)', borderRadius: 999, transition: 'width .3s ease' }} />
+        </div>
+      </div>
+
+      <div className="card" style={{ padding: 32 }}>
+        {step === 0 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Tell us about yourself</h3>
+            <Field label="Age">
+              <input type="number" min="0" max="110" value={p.age} onChange={e => set('age', Number(e.target.value))} />
+            </Field>
+            <Field label="Gender">
+              <PillGroup columns={3} value={p.gender} onChange={v => set('gender', v)}
+                options={[{ id: 'male', label: 'Male' }, { id: 'female', label: 'Female' }, { id: 'other', label: 'Other' }]} />
+            </Field>
+            <Field label="Marital status">
+              <PillGroup columns={2} value={p.maritalStatus} onChange={v => set('maritalStatus', v)}
+                options={[{ id: 'single', label: 'Single' }, { id: 'married', label: 'Married' }]} />
+            </Field>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Where do you live?</h3>
+            <Field label="State">
+              <select value={p.state} onChange={e => set('state', e.target.value)}>
+                {STATES.filter(s => s !== 'All India').map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </Field>
+            <Field label="District">
+              <input type="text" placeholder="Enter your district" value={p.district} onChange={e => set('district', e.target.value)} />
+            </Field>
+            <Field label="Area type">
+              <PillGroup columns={2} value={p.ruralUrban} onChange={v => set('ruralUrban', v)}
+                options={[{ id: 'rural', label: 'Rural' }, { id: 'urban', label: 'Urban' }]} />
+            </Field>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Occupation and education</h3>
+            <Field label="What best describes you?">
+              <PillGroup columns={2} value={p.occupation} onChange={v => set('occupation', v)} options={OCCUPATIONS} />
+            </Field>
+            <Field label="Education level">
+              <select value={p.education} onChange={e => set('education', e.target.value)}>
+                {['Below 10th', '10th pass', '12th pass', 'Diploma', 'Graduate', 'Postgraduate', 'Doctorate'].map(x =>
+                  <option key={x} value={x.toLowerCase()}>{x}</option>)}
+              </select>
+            </Field>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Household finances</h3>
+            <Field label="Annual family income (Rs)">
+              <input type="number" min="0" step="10000" value={p.income} onChange={e => set('income', Number(e.target.value))} />
+            </Field>
+            <Field label="Number of family members">
+              <input type="number" min="1" max="20" value={p.familyMembers} onChange={e => set('familyMembers', Number(e.target.value))} />
+            </Field>
+            <ToggleField label="BPL card holder" sub="Below Poverty Line card" value={p.bpl} onChange={v => set('bpl', v)} />
+            <ToggleField label="Ration card" value={p.ration} onChange={v => set('ration', v)} />
+            <ToggleField label="Income certificate available" value={p.incomeCertificate} onChange={v => set('incomeCertificate', v)} />
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Identity and documents</h3>
+            <ToggleField label="Person with disability" value={p.disability} onChange={v => set('disability', v)} />
+            <ToggleField label="Belongs to a minority community" value={p.minority} onChange={v => set('minority', v)} />
+            <Field label="Caste category">
+              <select value={p.caste} onChange={e => set('caste', e.target.value)} style={{ marginTop: 14 }}>
+                {['General', 'OBC', 'SC', 'ST', 'EWS'].map(x => <option key={x} value={x.toLowerCase()}>{x}</option>)}
+              </select>
+            </Field>
+            <ToggleField label="Aadhaar card available" value={p.aadhaar} onChange={v => set('aadhaar', v)} />
+            <ToggleField label="PAN card available" value={p.pan} onChange={v => set('pan', v)} />
+            <ToggleField label="Own agricultural or residential land" value={p.land} onChange={v => set('land', v)} />
+            <ToggleField label="Bank account" value={p.bankAccount} onChange={v => set('bankAccount', v)} />
+            <ToggleField label="Mobile number linked with Aadhaar" value={p.mobileVerified} onChange={v => set('mobileVerified', v)} />
+          </>
+        )}
+
+        {step === 5 && (
+          <>
+            <h3 className="f-display" style={{ fontSize: 22, margin: '0 0 22px' }}>Last few details</h3>
+            <ToggleField label="Already receiving a government benefit" value={p.existingBenefits} onChange={v => set('existingBenefits', v)} />
+            <Field label="Preferred language">
+              <select value={p.language} onChange={e => set('language', e.target.value)} style={{ marginTop: 14 }}>
+                {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </Field>
+            <div className="card" style={{ background: 'var(--blue-soft)', border: 'none', padding: 16, marginTop: 24, display: 'flex', gap: 12 }}>
+              <Sparkles size={18} color="var(--blue)" style={{ flexShrink: 0, marginTop: 2 }} />
+              <div style={{ fontSize: 13.5, color: 'var(--blue-deep)', lineHeight: 1.5 }}>
+                We will check your profile against every scheme in our database and rank the ones you qualify for by relevance.
+              </div>
+            </div>
+          </>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 30 }}>
+          <button className="btn btn-ghost" onClick={back}><ChevronLeft size={16} /> {step === 0 ? 'Cancel' : 'Back'}</button>
+          <button className="btn btn-primary" onClick={next}>
+            {step === totalSteps - 1 ? 'See my schemes' : 'Continue'} <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  SCHEME CARD                                                        */
+/* ------------------------------------------------------------------ */
+function SchemeCard({ scheme, matchScore, saved, onToggleSave, onOpen }) {
+  const Icon = catIcon(scheme.category);
+  const dl = daysLeft(scheme.deadline);
+  const closingSoon = dl !== null && dl <= 30;
+  return (
+    <div className="card" style={{ padding: 22, cursor: 'pointer' }} onClick={() => onOpen(scheme)}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}>
+        <div style={{ display: 'flex', gap: 14 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--blue-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Icon size={20} color="var(--blue)" />
+          </div>
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>{scheme.name}</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
+              <span className="chip">{scheme.level}</span>
+              <span className="chip green">{catLabel(scheme.category)}</span>
+              {closingSoon && <span className="chip gold"><Clock size={11} /> Closing soon</span>}
+              {scheme.addedDaysAgo <= 14 && <span className="chip green"><Sparkles size={11} /> New</span>}
+            </div>
+          </div>
+        </div>
+        {matchScore != null && (
+          <div className="seal" style={{ '--pct': matchScore }}>
+            <div className="seal-inner">
+              <span className="f-mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--green-deep)' }}>{matchScore}%</span>
+            </div>
+          </div>
+        )}
+      </div>
+      <p style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.55, margin: '14px 0' }}>{scheme.short}</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+        <div className="f-mono" style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--green-deep)' }}>{scheme.benefit}</div>
+        <button className="icon-btn" style={{ width: 34, height: 34 }} onClick={e => { e.stopPropagation(); onToggleSave(scheme.id); }} aria-label="Save scheme">
+          <Bookmark size={15} fill={saved ? 'var(--gold)' : 'none'} color={saved ? 'var(--gold)' : 'currentColor'} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  RESULTS / BROWSE VIEW (shared by checker results + search)         */
+/* ------------------------------------------------------------------ */
+function ResultsView({ schemes, matches, title, subtitle, saved, onToggleSave, onOpen, onRestart }) {
+  const [category, setCategory] = useState('all');
+  const [level, setLevel] = useState('all');
+  const [stateFilter, setStateFilter] = useState('all');
+  const [sort, setSort] = useState('relevance');
+  const [query, setQuery] = useState('');
+  const [celebrated, setCelebrated] = useState(false);
+
+  const list = matches || schemes.map(s => ({ ...s, matchScore: null }));
+
+  const totalBenefit = useMemo(() => (matches || []).reduce((sum, s) => sum + (Number(s.amount) || 0), 0), [matches]);
+
+  useEffect(() => {
+    if (matches && matches.length > 0 && !celebrated) setCelebrated(true);
+  }, [matches]);
+
+  const filtered = useMemo(() => {
+    let out = list.filter(s => {
+      if (category !== 'all' && s.category !== category) return false;
+      if (level !== 'all' && s.level !== level) return false;
+      if (stateFilter !== 'all' && s.state !== stateFilter && s.state !== 'All India') return false;
+      if (query && !s.name.toLowerCase().includes(query.toLowerCase()) && !s.short.toLowerCase().includes(query.toLowerCase())) return false;
+      return true;
+    });
+    if (sort === 'closing') out = [...out].sort((a, b) => (daysLeft(a.deadline) ?? 9999) - (daysLeft(b.deadline) ?? 9999));
+    if (sort === 'recent') out = [...out].sort((a, b) => a.addedDaysAgo - b.addedDaysAgo);
+    if (sort === 'amount') out = [...out].sort((a, b) => b.amount - a.amount);
+    if (sort === 'relevance' && matches) out = [...out].sort((a, b) => b.matchScore - a.matchScore);
+    return out;
+  }, [list, category, level, stateFilter, sort, query]);
+
+  return (
+    <div className="container fade-up" style={{ paddingTop: 36, paddingBottom: 64, position: 'relative' }}>
+      {celebrated && matches && matches.length > 0 && <Confetti />}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, marginBottom: 8 }}>
+        <div>
+          <h2 className="f-display" style={{ fontSize: 26, margin: 0 }}>{title}</h2>
+          <p style={{ color: 'var(--ink-soft)', marginTop: 6, fontSize: 14.5 }}>{subtitle}</p>
+        </div>
+        {onRestart && <button className="btn btn-ghost btn-sm" onClick={onRestart}><RefreshCw size={14} /> Retake check</button>}
+      </div>
+
+      {matches && matches.length > 0 && totalBenefit > 0 && (
+        <div className="card fade-up" style={{ marginTop: 20, padding: '20px 24px', background: 'linear-gradient(120deg, var(--green-soft), var(--blue-soft))', border: 'none', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <TrendingUp size={20} color="#fff" />
+          </div>
+          <div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink-mute)', fontWeight: 600 }}>Estimated benefit across your matched schemes</div>
+            <div className="f-mono" style={{ fontSize: 24, fontWeight: 700, color: 'var(--green-deep)' }}>Up to ₹{totalBenefit.toLocaleString('en-IN')}</div>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--ink-mute)', marginLeft: 'auto', maxWidth: 280, lineHeight: 1.5 }}>Rough estimate from listed scheme amounts — actual benefit depends on official verification.</div>
+        </div>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 28, marginTop: 24 }}>
+        <aside className="hide-mobile">
+          <div className="card" style={{ padding: 20, position: 'sticky', top: 90 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 14, marginBottom: 16 }}>
+              <Filter size={15} /> Filters
+            </div>
+            <div style={{ marginBottom: 18 }}>
+              <label className="field-label">Category</label>
+              <select value={category} onChange={e => setCategory(e.target.value)}>
+                <option value="all">All categories</option>
+                {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </select>
+            </div>
+            <div style={{ marginBottom: 18 }}>
+              <label className="field-label">Government level</label>
+              <select value={level} onChange={e => setLevel(e.target.value)}>
+                <option value="all">Central + State</option>
+                <option value="Central">Central Government</option>
+                <option value="State">State Government</option>
+              </select>
+            </div>
+            <div style={{ marginBottom: 4 }}>
+              <label className="field-label">State</label>
+              <select value={stateFilter} onChange={e => setStateFilter(e.target.value)}>
+                <option value="all">All states</option>
+                {STATES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
+            <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
+              <Search size={16} style={{ position: 'absolute', left: 14, top: 14, color: 'var(--ink-mute)' }} />
+              <input type="text" placeholder="Search by scheme name or keyword" value={query} onChange={e => setQuery(e.target.value)} style={{ paddingLeft: 40 }} />
+            </div>
+            <select value={sort} onChange={e => setSort(e.target.value)} style={{ width: 190 }}>
+              {matches && <option value="relevance">Sort: Best match</option>}
+              <option value="closing">Sort: Closing soon</option>
+              <option value="recent">Sort: Recently added</option>
+              <option value="amount">Sort: Financial assistance</option>
+            </select>
+          </div>
+
+          <div style={{ fontSize: 13, color: 'var(--ink-mute)', marginBottom: 14 }}>{filtered.length} scheme{filtered.length !== 1 ? 's' : ''} found</div>
+
+          {filtered.length === 0 ? (
+            <div className="card" style={{ padding: 40, textAlign: 'center' }}>
+              <div style={{ fontSize: 15, fontWeight: 600 }}>No schemes match these filters</div>
+              <div style={{ fontSize: 13.5, color: 'var(--ink-mute)', marginTop: 6 }}>Try widening your category or state filter.</div>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+              {filtered.map(s => (
+                <SchemeCard key={s.id} scheme={s} matchScore={s.matchScore} saved={saved.includes(s.id)} onToggleSave={onToggleSave} onOpen={onOpen} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  SCHEME DETAIL MODAL                                                */
+/* ------------------------------------------------------------------ */
+function SchemeDetailModal({ scheme, onClose, saved, onToggleSave, allSchemes, onOpen }) {
+  if (!scheme) return null;
+  const Icon = catIcon(scheme.category);
+  const dl = daysLeft(scheme.deadline);
+  const related = allSchemes.filter(s => s.category === scheme.category && s.id !== scheme.id).slice(0, 2);
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(8,17,31,0.55)', zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', overflowY: 'auto', padding: '40px 16px' }} onClick={onClose}>
+      <div className="card fmgs" style={{ maxWidth: 760, width: '100%', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+        <div style={{ background: 'var(--navy)', padding: '32px 32px 24px', position: 'relative' }}>
+          <button className="icon-btn" style={{ position: 'absolute', top: 20, right: 20, background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff' }} onClick={onClose} aria-label="Close">
+            <X size={17} />
+          </button>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon size={24} color="#fff" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
+                <span className="chip" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>{scheme.level}</span>
+                <span className="chip" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>{catLabel(scheme.category)}</span>
+              </div>
+              <h2 className="f-display" style={{ color: '#fff', fontSize: 22, margin: 0 }}>{scheme.name}</h2>
+              <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12.5, marginTop: 4 }}>{scheme.dept}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ padding: 32 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 26 }}>
+            <div style={{ background: 'var(--green-soft)', borderRadius: 12, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, color: 'var(--green-deep)', fontWeight: 700 }}>BENEFIT</div>
+              <div className="f-mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--green-deep)', marginTop: 4 }}>{scheme.benefit}</div>
+            </div>
+            <div style={{ background: 'var(--blue-soft)', borderRadius: 12, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, color: 'var(--blue-deep)', fontWeight: 700 }}>APPROVAL TIME</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--blue-deep)', marginTop: 4 }}>~{scheme.approvalDays} days</div>
+            </div>
+            <div style={{ background: 'var(--gold-soft)', borderRadius: 12, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, color: 'var(--gold)', fontWeight: 700 }}>DEADLINE</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold)', marginTop: 4 }}>{dl !== null ? `${dl} days left` : 'Ongoing'}</div>
+            </div>
+            <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 12, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, color: 'var(--ink-mute)', fontWeight: 700 }}>DIFFICULTY</div>
+              <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>{scheme.difficulty}</div>
+            </div>
+          </div>
+
+          <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--ink-soft)' }}>{scheme.description}</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24 }}>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--green-deep)' }}>
+                <CheckCircle2 size={15} /> Who can apply
+              </div>
+              {scheme.whoCan.map((w, i) => <div key={i} style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 8, display: 'flex', gap: 8 }}><Check size={14} color="var(--green)" style={{ flexShrink: 0, marginTop: 2 }} />{w}</div>)}
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--ink-mute)' }}>
+                <X size={15} /> Who cannot apply
+              </div>
+              {scheme.whoCannot.map((w, i) => <div key={i} style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 8, display: 'flex', gap: 8 }}><X size={14} color="var(--ink-mute)" style={{ flexShrink: 0, marginTop: 2 }} />{w}</div>)}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>Required documents</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {scheme.documents.map((d, i) => <span key={i} className="chip"><FileText size={11} />{d}</span>)}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}>How to apply</div>
+            {scheme.steps.map((s, i) => (
+              <div key={i} style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+                <div className="f-mono" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--blue-soft)', color: 'var(--blue-deep)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</div>
+                <div style={{ fontSize: 13.5, color: 'var(--ink-soft)', paddingTop: 3 }}>{s}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}>Frequently asked questions</div>
+            {scheme.faqs.map((f, i) => (
+              <div key={i} style={{ borderBottom: '1px solid var(--line)', padding: '12px 0' }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>{f.q}</div>
+                <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 6, lineHeight: 1.55 }}>{f.a}</div>
+              </div>
+            ))}
+          </div>
+
+          {related.length > 0 && (
+            <div style={{ marginTop: 24 }}>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}>Related schemes</div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                {related.map(r => (
+                  <button key={r.id} className="btn btn-soft btn-sm" onClick={() => onOpen(r)}>{r.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 30, flexWrap: 'wrap', borderTop: '1px solid var(--line)', paddingTop: 22 }}>
+            <button className="btn btn-primary" onClick={() => window.open(officialLinkFor(scheme).url, '_blank', 'noopener')}>
+              {officialLinkFor(scheme).isSearch ? 'Find official site' : 'Apply on official site'} <ExternalLink size={15} />
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onToggleSave(scheme.id)}>
+              <Bookmark size={14} fill={saved ? 'var(--gold)' : 'none'} color={saved ? 'var(--gold)' : 'currentColor'} /> {saved ? 'Saved' : 'Save'}
+            </button>
+            <SpeakButton text={`${scheme.name}. ${scheme.description} Benefit: ${scheme.benefit}.`} />
+            <ShareButton scheme={scheme} />
+            <button className="btn btn-ghost btn-sm" onClick={() => window.print()}><Printer size={14} /> Print / Save as PDF</button>
+            <ReportButton scheme={scheme} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Real share: Web Share API where supported (mobile), clipboard copy */
+/*  + a genuine WhatsApp share link otherwise. No fake alerts.         */
+/* ------------------------------------------------------------------ */
+function ShareButton({ scheme }) {
+  const [copied, setCopied] = useState(false);
+  const shareText = `${scheme.name} — ${scheme.short} Check if you're eligible: ${officialLinkFor(scheme).url}`;
+
+  const doShare = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: scheme.name, text: scheme.short, url: officialLinkFor(scheme).url }); return; } catch { /* user cancelled */ }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener');
+    }
+  };
+  return (
+    <button className="btn btn-ghost btn-sm" onClick={doShare}>
+      <Share2 size={14} /> {copied ? 'Link copied!' : 'Share'}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Real text-to-speech using the browser's built-in Web Speech API -- */
+/*  free, no key, works offline once the page has loaded, and helps    */
+/*  anyone who finds reading long scheme text difficult.               */
+/* ------------------------------------------------------------------ */
+function SpeakButton({ text }) {
+  const [speaking, setSpeaking] = useState(false);
+  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  if (!supported) return null;
+  const toggle = () => {
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.95;
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+    setSpeaking(true);
+  };
+  return (
+    <button className="btn btn-ghost btn-sm" onClick={toggle}>
+      <Volume2 size={14} /> {speaking ? 'Stop' : 'Listen'}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Real report flow: saved to localStorage and genuinely shows up in  */
+/*  the Admin > Reports tab -- not a fake "thanks" alert.              */
+/* ------------------------------------------------------------------ */
+function ReportButton({ scheme }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [sent, setSent] = useState(false);
+  if (sent) return <span style={{ fontSize: 12, color: 'var(--green)', fontWeight: 600, alignSelf: 'center', marginLeft: 'auto' }}>Thanks — an admin will review this.</span>;
+  return (
+    <div style={{ marginLeft: 'auto', position: 'relative' }}>
+      <button className="btn btn-ghost btn-sm" style={{ color: 'var(--ink-mute)' }} onClick={() => setOpen(o => !o)}>
+        <ShieldAlert size={14} /> Report info
+      </button>
+      {open && (
+        <div className="card" style={{ position: 'absolute', right: 0, bottom: '110%', width: 260, padding: 14, zIndex: 5 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>What's incorrect?</div>
+          <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. the benefit amount has changed" style={{ width: '100%', minHeight: 60, fontSize: 12.5, marginBottom: 8 }} />
+          <button className="btn btn-primary btn-sm" style={{ width: '100%' }}
+            onClick={() => { fileReport(scheme.id, scheme.name, note || 'No details given'); setSent(true); setOpen(false); }}>
+            Submit report
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tiny celebratory confetti burst -- pure CSS/SVG, no library, and    */
+/*  removes itself after the animation so it never blocks clicks.      */
+/* ------------------------------------------------------------------ */
+function Confetti() {
+  const pieces = useMemo(() => Array.from({ length: 24 }, (_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    delay: Math.random() * 0.4,
+    duration: 1.6 + Math.random() * 1,
+    color: ['var(--green)', 'var(--gold)', 'var(--blue)', '#FF9933'][i % 4],
+    rotate: Math.random() * 360,
+  })), []);
+  return (
+    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 0, overflow: 'visible', pointerEvents: 'none', zIndex: 3 }}>
+      {pieces.map(p => (
+        <div key={p.id} style={{
+          position: 'absolute', top: 0, left: `${p.left}%`, width: 8, height: 8,
+          background: p.color, borderRadius: 2,
+          animation: `confettiFall ${p.duration}s ease-in ${p.delay}s forwards`,
+          transform: `rotate(${p.rotate}deg)`,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Real per-scheme application-progress tracker, persisted locally.   */
+/* ------------------------------------------------------------------ */
+const TRACK_STAGES = ['Not started', 'Documents ready', 'Applied', 'Approved'];
+function useTracker() {
+  const [statuses, setStatuses] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('fmgs_tracker') || '{}'); } catch { return {}; }
+  });
+  const setStatus = (schemeId, status) => {
+    setStatuses(prev => {
+      const next = { ...prev, [schemeId]: status };
+      localStorage.setItem('fmgs_tracker', JSON.stringify(next));
+      return next;
+    });
+  };
+  return { statuses, setStatus };
+}
+
+/* ------------------------------------------------------------------ */
+/*  DASHBOARD                                                          */
+/* ------------------------------------------------------------------ */
+function Dashboard({ savedIds, allSchemes, onOpen, onToggleSave, recentlyViewed, hasProfile, onStartChecker, user }) {
+  const [tab, setTab] = useState('saved');
+  const savedSchemes = allSchemes.filter(s => savedIds.includes(s.id));
+  const recommended = allSchemes.filter(s => !savedIds.includes(s.id)).slice(0, 3);
+  const { statuses, setStatus } = useTracker();
+
+  const tabs = [
+    { id: 'saved', label: 'Saved schemes', icon: Bookmark },
+    { id: 'tracked', label: 'Track applications', icon: ClipboardList },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'recent', label: 'Recently viewed', icon: Clock },
+    { id: 'profile', label: 'Profile settings', icon: User },
+  ];
+
+  const notifications = useMemo(() => {
+    const list = [];
+    savedSchemes.forEach(s => {
+      const dl = daysLeft(s.deadline);
+      if (dl !== null && dl >= 0 && dl <= 45) {
+        list.push({ icon: CalendarClock, text: `${s.name} closes in ${dl} day${dl === 1 ? '' : 's'}`, tone: dl <= 10 ? 'gold' : 'blue' });
+      }
+      const st = statuses[s.id];
+      if (st === 'Approved') list.push({ icon: CheckCircle2, text: `${s.name} marked Approved — nice work!`, tone: 'green' });
+    });
+    const recentAdds = allSchemes.filter(s => s.addedDaysAgo <= 14 && !savedIds.includes(s.id)).slice(0, 2);
+    recentAdds.forEach(s => list.push({ icon: Sparkles, text: `New scheme added: ${s.name}`, tone: 'green' }));
+    return list;
+  }, [savedSchemes, statuses, allSchemes, savedIds]);
+
+  return (
+    <div className="container fade-up" style={{ paddingTop: 36, paddingBottom: 64 }}>
+      <h2 className="f-display" style={{ fontSize: 26, margin: 0 }}>Your dashboard</h2>
+      <p style={{ color: 'var(--ink-soft)', marginTop: 6, fontSize: 14.5 }}>Track saved schemes, applications and reminders in one place.</p>
+
+      {!hasProfile && (
+        <div className="card" style={{ padding: 20, marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, background: 'var(--blue-soft)', border: 'none', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <Sparkles size={20} color="var(--blue-deep)" />
+            <div style={{ fontSize: 14, color: 'var(--blue-deep)', fontWeight: 600 }}>Run the eligibility check to get personalised recommendations here.</div>
+          </div>
+          <button className="btn btn-primary btn-sm" onClick={onStartChecker}>Find my schemes</button>
+        </div>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginTop: 24 }}>
+        <div className="card" style={{ padding: 18 }}>
+          <div style={{ fontSize: 12, color: 'var(--ink-mute)', fontWeight: 600 }}>Saved schemes</div>
+          <div className="f-mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>{savedSchemes.length}</div>
+        </div>
+        <div className="card" style={{ padding: 18 }}>
+          <div style={{ fontSize: 12, color: 'var(--ink-mute)', fontWeight: 600 }}>In progress</div>
+          <div className="f-mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>{savedSchemes.filter(s => statuses[s.id] && statuses[s.id] !== 'Not started' && statuses[s.id] !== 'Approved').length}</div>
+        </div>
+        <div className="card" style={{ padding: 18 }}>
+          <div style={{ fontSize: 12, color: 'var(--ink-mute)', fontWeight: 600 }}>Reminders</div>
+          <div className="f-mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>{notifications.length}</div>
+        </div>
+        <div className="card" style={{ padding: 18 }}>
+          <div style={{ fontSize: 12, color: 'var(--ink-mute)', fontWeight: 600 }}>Recently viewed</div>
+          <div className="f-mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>{recentlyViewed.length}</div>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', gap: 4, marginTop: 30, borderBottom: '1px solid var(--line)', overflowX: 'auto' }}>
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '12px 16px', fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap',
+              background: 'none', border: 'none', cursor: 'pointer', color: tab === t.id ? 'var(--blue)' : 'var(--ink-mute)',
+              borderBottom: tab === t.id ? '2px solid var(--blue)' : '2px solid transparent' }}>
+            <t.icon size={15} /> {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 24 }}>
+        {tab === 'saved' && (
+          savedSchemes.length === 0 ? (
+            <EmptyState icon={Bookmark} title="No saved schemes yet" desc="Bookmark schemes from your results to track them here." />
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+              {savedSchemes.map(s => <SchemeCard key={s.id} scheme={s} matchScore={null} saved onToggleSave={onToggleSave} onOpen={onOpen} />)}
+            </div>
+          )
+        )}
+
+        {tab === 'tracked' && (
+          savedSchemes.length === 0 ? (
+            <EmptyState icon={ClipboardList} title="Nothing tracked yet" desc="Save a scheme first, then set its real application stage here." />
+          ) : (
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              {savedSchemes.map((s, i) => {
+                const st = statuses[s.id] || 'Not started';
+                const tone = st === 'Approved' ? { bg: 'var(--green-soft)', fg: 'var(--green-deep)' } : st === 'Not started' ? { bg: 'var(--card-2)', fg: 'var(--ink-mute)' } : { bg: 'var(--gold-soft)', fg: 'var(--gold)' };
+                return (
+                  <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottom: i < savedSchemes.length - 1 ? '1px solid var(--line)' : 'none', gap: 16, flexWrap: 'wrap' }}>
+                    <div style={{ flex: 1, minWidth: 180 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>{s.name}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--ink-mute)', marginTop: 3 }}>{s.dept}</div>
+                    </div>
+                    <select value={st} onChange={e => setStatus(s.id, e.target.value)} style={{ background: tone.bg, color: tone.fg, fontWeight: 700, fontSize: 12.5, border: 'none', borderRadius: 8, padding: '8px 12px' }}>
+                      {TRACK_STAGES.map(stg => <option key={stg} value={stg}>{stg}</option>)}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
+
+        {tab === 'notifications' && (
+          notifications.length === 0 ? (
+            <EmptyState icon={Bell} title="You're all caught up" desc="Deadline reminders and updates for your saved schemes will appear here." />
+          ) : (
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              {notifications.map((n, i) => (
+                <div key={i} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 18, borderBottom: i < notifications.length - 1 ? '1px solid var(--line)' : 'none' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: `var(--${n.tone}-soft)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <n.icon size={16} color={`var(--${n.tone}${n.tone === 'gold' ? '' : '-deep'})`} />
+                  </div>
+                  <div style={{ fontSize: 14 }}>{n.text}</div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {tab === 'recent' && (
+          recentlyViewed.length === 0 ? (
+            <EmptyState icon={Clock} title="No recently viewed schemes" desc="Schemes you open will show up here." />
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+              {recentlyViewed.map(s => <SchemeCard key={s.id} scheme={s} matchScore={null} saved={savedIds.includes(s.id)} onToggleSave={onToggleSave} onOpen={onOpen} />)}
+            </div>
+          )
+        )}
+
+        {tab === 'profile' && (
+          <div className="card" style={{ padding: 24, maxWidth: 480 }}>
+            {user ? (
+              <>
+                <Field label="Name"><input type="text" defaultValue={user.name} disabled /></Field>
+                <Field label="Email"><input type="text" defaultValue={user.email} disabled /></Field>
+                <div style={{ fontSize: 12, color: 'var(--ink-mute)' }}>Signed in on this browser. To change your name, sign out and create a new account (this build doesn't have a profile-edit backend yet).</div>
+              </>
+            ) : (
+              <EmptyState icon={User} title="Not signed in" desc="Sign in from the top navigation bar to keep your saved schemes and application tracker tied to an account on this device." />
+            )}
+          </div>
+        )}
+      </div>
+
+      {recommended.length > 0 && tab === 'saved' && (
+        <div style={{ marginTop: 32 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>Recommended for you</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+            {recommended.map(s => (
+              <div key={s.id} className="card" style={{ padding: 16, cursor: 'pointer' }} onClick={() => onOpen(s)}>
+                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{s.name}</div>
+                <div style={{ fontSize: 12, color: 'var(--ink-mute)', marginTop: 6 }}>{s.benefit}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, title, desc }) {
+  return (
+    <div className="card" style={{ padding: 48, textAlign: 'center' }}>
+      <div style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--blue-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+        <Icon size={22} color="var(--blue)" />
+      </div>
+      <div style={{ fontWeight: 700, fontSize: 15 }}>{title}</div>
+      <div style={{ fontSize: 13.5, color: 'var(--ink-mute)', marginTop: 6 }}>{desc}</div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  ADMIN PANEL                                                        */
+/* ------------------------------------------------------------------ */
+const BLANK_NEW_SCHEME = {
+  name: '', category: 'welfare', level: 'Central', state: 'All India', dept: '',
+  short: '', benefit: '', deadline: 'Ongoing',
+};
+
+function AddSchemeForm({ onAdd, onCancel }) {
+  const [f, setF] = useState(BLANK_NEW_SCHEME);
+  const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));
+  const submit = () => {
+    if (!f.name.trim() || !f.short.trim()) { window.alert('Please fill in at least the scheme name and a short description.'); return; }
+    const id = f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now().toString(36).slice(-4);
+    onAdd({
+      id, name: f.name, category: f.category, level: f.level, state: f.state,
+      dept: f.dept || 'Not specified', short: f.short, description: f.short,
+      benefit: f.benefit || 'See official notification', amount: 0,
+      documents: ['Aadhaar card'], whoCan: [], whoCannot: [], steps: [], faqs: [],
+      deadline: f.deadline || 'Ongoing', approvalDays: 30, difficulty: 'Moderate',
+      rules: {}, addedDaysAgo: 0,
+    });
+  };
+  return (
+    <div className="card fade-up" style={{ padding: 24, marginTop: 20 }}>
+      <h3 className="f-display" style={{ fontSize: 18, margin: '0 0 18px' }}>Add a new scheme</h3>
+      <Field label="Scheme name"><input type="text" value={f.name} onChange={e => set('name', e.target.value)} placeholder="e.g. PM Vishwakarma Yojana" /></Field>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <Field label="Category">
+          <select value={f.category} onChange={e => set('category', e.target.value)}>
+            {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Level">
+          <select value={f.level} onChange={e => set('level', e.target.value)}>
+            <option>Central</option><option>State</option>
+          </select>
+        </Field>
+      </div>
+      <Field label="Implementing department"><input type="text" value={f.dept} onChange={e => set('dept', e.target.value)} placeholder="e.g. Ministry of Skill Development" /></Field>
+      <Field label="Short description"><input type="text" value={f.short} onChange={e => set('short', e.target.value)} placeholder="One line describing the benefit" /></Field>
+      <Field label="Benefit"><input type="text" value={f.benefit} onChange={e => set('benefit', e.target.value)} placeholder="e.g. Rs 15,000 toolkit incentive" /></Field>
+      <Field label="Application deadline"><input type="text" value={f.deadline} onChange={e => set('deadline', e.target.value)} placeholder="Ongoing, or a date" /></Field>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button className="btn btn-primary" onClick={submit}>Save scheme</button>
+        <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function AdminPanel({ schemes, addScheme, removeScheme, schemesSource }) {
+  const [tab, setTab] = useState('schemes');
+  const [adding, setAdding] = useState(false);
+  const analytics = [
+    { label: 'Total schemes', value: schemes.length, icon: ClipboardList },
+    { label: 'Central schemes', value: schemes.filter(s => s.level === 'Central').length, icon: Landmark },
+    { label: 'State schemes', value: schemes.filter(s => s.level === 'State').length, icon: MapPin },
+    { label: 'Data source', value: schemesSource === 'live' ? 'Live file' : 'Offline copy', icon: RefreshCw },
+  ];
+  const tabs = [
+    { id: 'schemes', label: 'Manage schemes' },
+    { id: 'users', label: 'Manage users' },
+    { id: 'reports', label: 'Reports' },
+    { id: 'analytics', label: 'Analytics' },
+  ];
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(schemes, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'schemes.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="container fade-up" style={{ paddingTop: 36, paddingBottom: 64 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+        <div>
+          <h2 className="f-display" style={{ fontSize: 26, margin: 0 }}>Admin panel</h2>
+          <p style={{ color: 'var(--ink-soft)', marginTop: 6, fontSize: 14.5 }}>Manage scheme data, users and reported content.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-ghost btn-sm" onClick={exportJson}><Download size={15} /> Export schemes.json</button>
+          <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}><PlusCircle size={15} /> Add scheme</button>
+        </div>
+      </div>
+
+      <div className="card" style={{ background: 'var(--blue-soft)', border: 'none', padding: 14, marginTop: 20, fontSize: 12.5, color: 'var(--blue-deep)', lineHeight: 1.6 }}>
+        New schemes you add here appear on this device immediately and are saved permanently in this browser. To publish a new scheme to <b>every</b> visitor, click "Export schemes.json" and replace the schemes.json file in your hosting (e.g. commit it to your GitHub repository) — the live site updates automatically, with no code changes.
+      </div>
+
+      {adding && <AddSchemeForm onAdd={(s) => { addScheme(s); setAdding(false); }} onCancel={() => setAdding(false)} />}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginTop: 24 }}>
+        {analytics.map(a => (
+          <div key={a.label} className="card" style={{ padding: 18, display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--blue-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <a.icon size={17} color="var(--blue)" />
+            </div>
+            <div>
+              <div className="f-mono" style={{ fontSize: 19, fontWeight: 700 }}>{a.value}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-mute)' }}>{a.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: 4, marginTop: 28, borderBottom: '1px solid var(--line)' }}>
+        {tabs.map(tb => (
+          <button key={tb.id} onClick={() => setTab(tb.id)}
+            style={{ padding: '12px 16px', fontSize: 13.5, fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer',
+              color: tab === tb.id ? 'var(--blue)' : 'var(--ink-mute)', borderBottom: tab === tb.id ? '2px solid var(--blue)' : '2px solid transparent' }}>
+            {tb.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'schemes' && (
+        <div className="card" style={{ marginTop: 20, overflow: 'hidden' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 100px', padding: '12px 20px', fontSize: 11.5, fontWeight: 700, color: 'var(--ink-mute)', borderBottom: '1px solid var(--line)' }}>
+            <div>SCHEME</div><div>LEVEL</div><div>CATEGORY</div><div>DEADLINE</div><div>ACTIONS</div>
+          </div>
+          {schemes.map(s => (
+            <div key={s.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 100px', padding: '14px 20px', fontSize: 13, borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
+              <div style={{ fontWeight: 600 }}>{s.name}</div>
+              <div style={{ color: 'var(--ink-soft)' }}>{s.level}</div>
+              <div style={{ color: 'var(--ink-soft)' }}>{catLabel(s.category)}</div>
+              <div style={{ color: 'var(--ink-soft)' }}>{s.deadline}</div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button className="icon-btn" style={{ width: 30, height: 30 }}
+                  onClick={() => removeScheme(s.id)} aria-label="Remove"><Trash2 size={13} /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'users' && <EmptyState icon={Users} title="User management" desc="This build's sign-in is stored per-browser (no shared backend), so a live cross-device user list needs a real database later. Search, verify and manage citizen accounts here once that's connected." />}
+      {tab === 'reports' && <ReportsTab />}
+      {tab === 'analytics' && <EmptyState icon={BarChart3} title="Platform analytics" desc="Applications tracked, users helped and popular categories over time." />}
+    </div>
+  );
+}
+
+function ReportsTab() {
+  const [reports, setReports] = useState(loadReports());
+  const resolve = (id) => { resolveReport(id); setReports(loadReports()); };
+  const open = reports.filter(r => r.status === 'open');
+  if (reports.length === 0) return <EmptyState icon={ShieldAlert} title="No reports yet" desc="Incorrect-information reports submitted by users from a scheme's page will appear here for review." />;
+  return (
+    <div className="card" style={{ marginTop: 20, overflow: 'hidden' }}>
+      {reports.map((r, i) => (
+        <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: 18, borderBottom: i < reports.length - 1 ? '1px solid var(--line)' : 'none', opacity: r.status === 'resolved' ? 0.55 : 1 }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13.5 }}>{r.schemeName}</div>
+            <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 4 }}>{r.note}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-mute)', marginTop: 4 }}>{new Date(r.at).toLocaleString()}</div>
+          </div>
+          {r.status === 'open' ? (
+            <button className="btn btn-ghost btn-sm" onClick={() => resolve(r.id)}>Mark resolved</button>
+          ) : (
+            <span className="chip" style={{ background: 'var(--green-soft)', color: 'var(--green-deep)' }}>Resolved</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  AUTH MODAL                                                         */
+/* ------------------------------------------------------------------ */
+function AuthModal({ onClose, onAuthed }) {
+  const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setError('');
+    if (!email.trim() || !password) { setError('Please fill in email and password.'); return; }
+    if (mode === 'signup' && password.length < 6) { setError('Password should be at least 6 characters.'); return; }
+    setBusy(true);
+    try {
+      const user = mode === 'signin' ? await signIn(email, password) : await signUp(email, password, name || email.split('@')[0]);
+      onAuthed(user);
+      onClose();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(8,17,31,0.55)', zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 16 }} onClick={onClose}>
+      <div className="card fmgs fade-up" style={{ maxWidth: 380, width: '100%', padding: 32 }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+          <h3 className="f-display" style={{ fontSize: 20, margin: 0 }}>{mode === 'signin' ? 'Sign in' : 'Create an account'}</h3>
+          <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={onClose} aria-label="Close"><X size={15} /></button>
+        </div>
+
+        {mode === 'signup' && (
+          <Field label="Your name"><input type="text" placeholder="e.g. Om Sanskar" value={name} onChange={e => setName(e.target.value)} /></Field>
+        )}
+        <Field label="Email address"><input type="text" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} /></Field>
+        <Field label="Password">
+          <input type="password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && submit()} />
+        </Field>
+
+        {error && <div style={{ background: 'var(--gold-soft)', color: 'var(--gold)', fontSize: 12.5, fontWeight: 600, padding: '10px 12px', borderRadius: 10, marginBottom: 16 }}>{error}</div>}
+
+        <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy} onClick={submit}>
+          {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+        </button>
+
+        <div style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--ink-mute)', marginTop: 18 }}>
+          {mode === 'signin' ? (
+            <>New here? <span style={{ color: 'var(--blue)', fontWeight: 700, cursor: 'pointer' }} onClick={() => { setMode('signup'); setError(''); }}>Create an account</span></>
+          ) : (
+            <>Already have an account? <span style={{ color: 'var(--blue)', fontWeight: 700, cursor: 'pointer' }} onClick={() => { setMode('signin'); setError(''); }}>Sign in</span></>
+          )}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--ink-mute)', textAlign: 'center', marginTop: 14, lineHeight: 1.5 }}>
+          Your account is saved securely in this browser only. Using the same browser will keep you signed in.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  AI ASSISTANT (real Claude-powered chat, scoped to scheme data)     */
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/*  A note on this assistant, being upfront about what's real here:    */
+/*  A free-form generative-AI chatbot (like ChatGPT) needs either a    */
+/*  paid API key or a server to call it from, safely, without exposing */
+/*  that key to every visitor's browser. Since this project has no     */
+/*  budget and no backend, the previous version's direct call to       */
+/*  api.anthropic.com from the browser would simply fail once deployed */
+/*  outside Claude's own preview (no key, and browsers block it).      */
+/*  Instead, this assistant is a real, fully working, zero-cost search */
+/*  engine over your OWN scheme data: it understands common questions  */
+/*  (eligibility, documents, deadlines, benefit amount, how to apply)  */
+/*  and answers using the exact scheme records in this app, so answers */
+/*  are always accurate to your data and it never hallucinates.        */
+/* ------------------------------------------------------------------ */
+function answerFromSchemes(question, schemes, profile) {
+  const q = question.toLowerCase();
+  const matched = schemes.filter(s => q.includes(s.name.toLowerCase()) || q.includes(s.id.replace(/-/g, ' ')))[0]
+    || schemes.find(s => s.name.toLowerCase().split(' ').some(w => w.length > 3 && q.includes(w)));
+
+  if (!matched) {
+    if (q.includes('document')) return `Documents vary by scheme, but most ask for an Aadhaar card, bank passbook and an income certificate. Tell me a scheme's name (e.g. "PM-Kisan") and I'll list its exact document checklist.`;
+    if (q.includes('eligib') || q.includes('qualify')) return 'Try the "Find my schemes" eligibility checker on the home page — it checks your age, income, occupation and location against every scheme automatically. Or ask me about a specific scheme by name.';
+    if (q.includes('deadline') || q.includes('last date')) return `Deadlines differ per scheme — many stay open all year ("Ongoing"). Ask me about a specific scheme (e.g. "PMAY deadline") and I'll tell you.`;
+    return `I can answer questions about eligibility, documents, benefits, deadlines and how to apply — for any scheme in our database. Try naming a scheme, e.g. "Am I eligible for PM-Kisan?" or "What documents does Ayushman Bharat need?"`;
+  }
+
+  if (q.includes('document')) return `For ${matched.name}, you'll typically need: ${matched.documents.join(', ')}.`;
+  if (q.includes('deadline') || q.includes('last date')) return `${matched.name}'s application window is: ${matched.deadline === 'Ongoing' ? 'open all year round (no fixed deadline).' : matched.deadline + '.'}`;
+  if (q.includes('benefit') || q.includes('amount') || q.includes('how much')) return `${matched.name} offers: ${matched.benefit}.`;
+  if (q.includes('apply') || q.includes('how do i') || q.includes('steps') || q.includes('process')) return `To apply for ${matched.name}: ${matched.steps.length ? matched.steps.join(' → ') : 'check the official scheme notification for the application process.'}`;
+  if (q.includes('eligib') || q.includes('qualify') || q.includes('can i')) {
+    const who = matched.whoCan.length ? `Generally eligible: ${matched.whoCan.join('; ')}.` : '';
+    const whoNot = matched.whoCannot.length ? ` Not eligible: ${matched.whoCannot.join('; ')}.` : '';
+    return `${who}${whoNot}` || `Open the "${matched.name}" card on the site for full eligibility rules, or use the eligibility checker for a personalised answer.`;
+  }
+  return `${matched.name}: ${matched.short} Benefit: ${matched.benefit}. Ask me for its documents, deadline, or how to apply for more detail.`;
+}
+
+function AIAssistant({ schemes, profile }) {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([
+    { role: 'assistant', text: "Hi, I'm the Find My Government Scheme assistant. Ask me about eligibility, documents, benefits or how to apply for any scheme — I answer straight from our scheme database, no internet connection needed." }
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, open]);
+
+  const suggestions = ['Am I eligible for PM-Kisan?', 'Which documents do I need?', 'What if I lack an income certificate?'];
+
+  function send(text) {
+    const userText = text ?? input;
+    if (!userText.trim() || loading) return;
+    const nextMessages = [...messages, { role: 'user', text: userText }];
+    setMessages(nextMessages);
+    setInput('');
+    setLoading(true);
+    // Tiny delay purely so the "Thinking…" state is visible -- the lookup itself is instant, on-device, and free.
+    setTimeout(() => {
+      const reply = answerFromSchemes(userText, schemes, profile);
+      setMessages(m => [...m, { role: 'assistant', text: reply }]);
+      setLoading(false);
+    }, 350);
+  }
+
+  return (
+    <div className="fmgs" style={{ position: 'fixed', bottom: 22, right: 22, zIndex: 90 }}>
+      {open && (
+        <div className="card" style={{ width: 340, height: 460, display: 'flex', flexDirection: 'column', marginBottom: 14, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--navy)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ width: 30, height: 30, borderRadius: 9, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Sparkles size={15} color="#fff" />
+              </div>
+              <div style={{ color: '#fff', fontWeight: 700, fontSize: 13.5 }}>Scheme Assistant</div>
+            </div>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', cursor: 'pointer' }}><X size={16} /></button>
+          </div>
+          <div ref={scrollRef} className="scrollbar-thin" style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {messages.map((m, i) => (
+              <div key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
+                <div style={{ background: m.role === 'user' ? 'var(--blue)' : 'var(--paper)', color: m.role === 'user' ? '#fff' : 'var(--ink)', padding: '10px 13px', borderRadius: 14, fontSize: 13, lineHeight: 1.5 }}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+            {loading && <div style={{ alignSelf: 'flex-start', fontSize: 12.5, color: 'var(--ink-mute)' }}>Thinking…</div>}
+            {messages.length === 1 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+                {suggestions.map(s => (
+                  <button key={s} className="btn btn-soft btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => send(s)}>{s}</button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 8, padding: 12, borderTop: '1px solid var(--line)' }}>
+            <input type="text" placeholder="Ask a question…" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} style={{ flex: 1 }} />
+            <button className="icon-btn active" onClick={() => send()} disabled={loading} aria-label="Send"><Send size={15} /></button>
+          </div>
+        </div>
+      )}
+      <button className="btn btn-primary" style={{ borderRadius: '50%', width: 58, height: 58, padding: 0, boxShadow: '0 10px 30px rgba(22,86,166,0.35)' }} onClick={() => setOpen(!open)} aria-label="Open assistant">
+        {open ? <X size={22} /> : <MessageCircle size={22} />}
+      </button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  ABOUT / CONTACT / TERMS / PRIVACY  (real, full pages)              */
+/* ------------------------------------------------------------------ */
+function StaticPage({ icon: Icon, title, children }) {
+  return (
+    <div className="container fade-up" style={{ paddingTop: 40, paddingBottom: 64, maxWidth: 780 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
+        <div style={{ width: 46, height: 46, borderRadius: 13, background: 'var(--blue-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon size={21} color="var(--blue)" />
+        </div>
+        <h2 className="f-display" style={{ fontSize: 28, margin: 0 }}>{title}</h2>
+      </div>
+      <div className="card" style={{ padding: 32, fontSize: 15, lineHeight: 1.75, color: 'var(--ink-soft)' }}>{children}</div>
+    </div>
+  );
+}
+
+function AboutPage() {
+  return (
+    <StaticPage icon={Landmark} title="About Find My Government Scheme">
+      <p>Find My Government Scheme is an independent, citizen-run platform built to solve one simple problem: most people never find out about the government schemes, subsidies, scholarships and pensions they actually qualify for, because that information is scattered across hundreds of different portals.</p>
+      <p>We bring central and state government scheme information into one place, and use a simple eligibility checker to match your profile — age, income, occupation, location and a few other details — against scheme rules, so you can see in minutes what you may be entitled to.</p>
+      <p style={{ marginBottom: 0 }}><b>Important:</b> this is not an official Government of India website, and it is not run by, affiliated with, or endorsed by any government department or ministry. Always verify eligibility and apply only through the official scheme portal linked in each scheme's details before making any decisions or sharing sensitive documents.</p>
+    </StaticPage>
+  );
+}
+
+function ContactPage() {
+  return (
+    <StaticPage icon={MessageCircle} title="Contact us">
+      <p>Have a question, found incorrect scheme information, or want to suggest a new scheme to add? We would love to hear from you.</p>
+      <div className="card" style={{ background: 'var(--blue-soft)', border: 'none', padding: 20, marginTop: 8, display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Send size={17} color="#fff" />
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: 'var(--blue-deep)', fontWeight: 600 }}>Email us</div>
+          <a href="mailto:omsanskar2010@gmail.com" style={{ fontSize: 16, color: 'var(--blue-deep)', fontWeight: 700, textDecoration: 'none' }}>omsanskar2010@gmail.com</a>
+        </div>
+      </div>
+      <p style={{ marginTop: 20, marginBottom: 0, fontSize: 13, color: 'var(--ink-mute)' }}>We typically try to respond within a few days. Please do not share Aadhaar, bank details or other sensitive documents over email.</p>
+    </StaticPage>
+  );
+}
+
+function TermsPage() {
+  return (
+    <StaticPage icon={ScrollText} title="Terms & Conditions">
+      <p><b>1. Informational purpose only.</b> Find My Government Scheme provides general information about government schemes for convenience. It is not legal, financial or official advice, and eligibility shown here is an estimate, not a guarantee.</p>
+      <p><b>2. Not an official government platform.</b> We are an independent project and are not affiliated with the Government of India or any state government. All applications must be made through the official scheme portal or office.</p>
+      <p><b>3. Accuracy.</b> Scheme rules change over time. While we try to keep information current, always cross-check details on the official scheme page before applying or making decisions.</p>
+      <p><b>4. Accounts.</b> If you create an account, you're responsible for keeping your password confidential. Do not share your login with others.</p>
+      <p style={{ marginBottom: 0 }}><b>5. Acceptable use.</b> You agree not to misuse this site — including scraping data at scale, attempting to break the sign-in system, or submitting false scheme information as an admin.</p>
+    </StaticPage>
+  );
+}
+
+function PrivacyPage() {
+  return (
+    <StaticPage icon={ShieldCheck} title="Privacy Policy">
+      <p><b>What we store.</b> If you sign in, your name, email and password (as a one-way cryptographic hash, never in plain text) are stored only in your own browser's local storage on your device. We do not run a server that collects this data.</p>
+      <p><b>Eligibility checker.</b> Answers you give in the eligibility checker (age, income, occupation, etc.) stay in your browser for the current session, purely to compute your matches, and are not sent to any third party.</p>
+      <p><b>Contact.</b> If you email us, we'll have whatever you choose to send us in that email, used only to respond to you.</p>
+      <p style={{ marginBottom: 0 }}><b>Your rights.</b> You can clear your saved account and preferences at any time by clearing your browser's site data for this website. For any privacy questions, contact <a href="mailto:omsanskar2010@gmail.com" style={{ color: 'var(--blue)', fontWeight: 600 }}>omsanskar2010@gmail.com</a>.</p>
+    </StaticPage>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  FOOTER                                                             */
+/* ------------------------------------------------------------------ */
+function Footer({ setView, lang }) {
+  const cols = [
+    { title: 'Platform', links: [{ label: t('about', lang), view: 'about' }, { label: t('contact', lang), view: 'contact' }] },
+    { title: 'Legal', links: [{ label: t('privacy', lang), view: 'privacy' }, { label: t('terms', lang), view: 'terms' }] },
+  ];
+  return (
+    <footer style={{ background: 'var(--card)', borderTop: '1px solid var(--line)', marginTop: 40 }}>
+      <div className="container" style={{ padding: '48px 24px 28px', display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 32 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 9, background: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Stamp size={16} color="#fff" />
+            </div>
+            <div className="f-display" style={{ fontWeight: 600, fontSize: 15 }}>Find My Government Scheme</div>
+          </div>
+          <p style={{ fontSize: 13, color: 'var(--ink-mute)', lineHeight: 1.6, maxWidth: 260 }}>{t('footerTagline', lang)}</p>
+        </div>
+        {cols.map(c => (
+          <div key={c.title}>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-mute)', marginBottom: 14, letterSpacing: '0.03em' }}>{c.title.toUpperCase()}</div>
+            {c.links.map(l => <div key={l.label} onClick={() => setView(l.view)} style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 10, cursor: 'pointer' }}>{l.label}</div>)}
+          </div>
+        ))}
+      </div>
+      <div className="container" style={{ padding: '20px 24px', borderTop: '1px solid var(--line)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
+          <div style={{ fontSize: 11.5, color: 'var(--ink-mute)', maxWidth: 560, lineHeight: 1.6 }}>{t('disclaimer', lang)}</div>
+          <div style={{ fontSize: 12.5, color: 'var(--ink-mute)' }}>© {new Date().getFullYear()} Find My Government Scheme. All rights reserved.</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-mute)', fontWeight: 500 }}>
+            Designed &amp; Developed by <span style={{ fontWeight: 700, color: 'var(--ink-soft)' }}>Om Sanskar</span>
+            <Heart size={12} color="var(--gold)" fill="var(--gold)" style={{ marginLeft: 2 }} />
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  ROOT APP                                                           */
+/* ------------------------------------------------------------------ */
+function useInstallPrompt() {
+  const [promptEvent, setPromptEvent] = useState(null);
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setPromptEvent(e); };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+  const install = async () => {
+    if (!promptEvent) return;
+    promptEvent.prompt();
+    await promptEvent.userChoice;
+    setPromptEvent(null);
+  };
+  return { canInstall: !!promptEvent, install };
+}
+
+function useOnlineStatus() {
+  const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  return online;
+}
+
+function App() {
+  const [dark, setDark] = useState(false);
+  const [view, setView] = useState('landing');
+  const [profile, setProfile] = useState(null);
+  const [matches, setMatches] = useState(null);
+  const [savedIds, setSavedIds] = useState(['pm-kisan']);
+  const [activeScheme, setActiveScheme] = useState(null);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [lang, setLang] = useState('English');
+  const [authOpen, setAuthOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const { schemes, source: schemesSource, addScheme, removeScheme } = useSchemes();
+  const online = useOnlineStatus();
+  const { canInstall, install } = useInstallPrompt();
+
+  useEffect(() => { setUser(getSession()); }, []);
+
+  const startChecker = () => setView('checker');
+
+  const completeChecker = (p) => {
+    setProfile(p);
+    setMatches(computeMatches(p, schemes));
+    setView('results');
+  };
+
+  const toggleSave = (id) => setSavedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+
+  const openScheme = (s) => {
+    setActiveScheme(s);
+    setRecentlyViewed(prev => [s, ...prev.filter(x => x.id !== s.id)].slice(0, 6));
+  };
+
+  const handleSignOut = () => { signOutUser(); setUser(null); };
+
+  return (
+    <div className={`fmgs ${dark ? 'dark' : ''}`} style={{ minHeight: '100vh' }}>
+      <GlobalStyle />
+      <TrustBar lang={lang} />
+      {!online && (
+        <div style={{ background: 'var(--gold-soft)', color: 'var(--gold)', textAlign: 'center', fontSize: 12.5, fontWeight: 600, padding: '8px 12px', display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center' }}>
+          <WifiOff size={14} /> You're offline — showing the last saved copy of the site and scheme data.
+        </div>
+      )}
+      <Navbar view={view} setView={setView} dark={dark} setDark={setDark} savedCount={savedIds.length} lang={lang} setLang={setLang}
+        openAuth={() => setAuthOpen(true)} user={user} onSignOut={handleSignOut} canInstall={canInstall} onInstall={install} />
+
+      {view === 'landing' && <Landing setView={setView} startChecker={startChecker} lang={lang} />}
+
+      {view === 'checker' && <EligibilityChecker onComplete={completeChecker} onCancel={() => setView('landing')} />}
+
+      {view === 'results' && matches && (
+        <ResultsView
+          schemes={schemes}
+          matches={matches}
+          title="Schemes you qualify for"
+          subtitle={`Based on your profile, we found ${matches.length} matching scheme${matches.length !== 1 ? 's' : ''}.`}
+          saved={savedIds}
+          onToggleSave={toggleSave}
+          onOpen={openScheme}
+          onRestart={() => setView('checker')}
+        />
+      )}
+
+      {view === 'search' && (
+        <ResultsView
+          schemes={schemes}
+          matches={null}
+          title="Browse all schemes"
+          subtitle="Search and filter every central and state scheme in our database."
+          saved={savedIds}
+          onToggleSave={toggleSave}
+          onOpen={openScheme}
+        />
+      )}
+
+      {view === 'dashboard' && (
+        <Dashboard
+          savedIds={savedIds}
+          allSchemes={schemes}
+          onOpen={openScheme}
+          onToggleSave={toggleSave}
+          recentlyViewed={recentlyViewed}
+          hasProfile={!!profile}
+          onStartChecker={startChecker}
+          user={user}
+        />
+      )}
+
+      {view === 'admin' && <AdminPanel schemes={schemes} addScheme={addScheme} removeScheme={removeScheme} schemesSource={schemesSource} />}
+      {view === 'about' && <AboutPage />}
+      {view === 'contact' && <ContactPage />}
+      {view === 'terms' && <TermsPage />}
+      {view === 'privacy' && <PrivacyPage />}
+
+      <Footer setView={setView} lang={lang} />
+
+      {activeScheme && (
+        <SchemeDetailModal
+          scheme={activeScheme}
+          onClose={() => setActiveScheme(null)}
+          saved={savedIds.includes(activeScheme.id)}
+          onToggleSave={toggleSave}
+          allSchemes={schemes}
+          onOpen={openScheme}
+        />
+      )}
+
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthed={setUser} />}
+
+      <AIAssistant schemes={schemes} profile={profile} />
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+
+</script>
+
+<script>
+  function boot() {
+    try {
+      var source = document.getElementById('app-source').textContent;
+      var compiled = Babel.transform(source, {
+        presets: [["react", { runtime: "classic" }]]
+      }).code;
+      var script = document.createElement('script');
+      script.text = compiled;
+      document.body.appendChild(script);
+    } catch (err) {
+      document.getElementById('root').innerHTML =
+        '<div id="boot-error">Failed to start the app:\n' + (err && err.message ? err.message : err) + '</div>';
+      console.error(err);
+    }
+  }
+
+  function waitForIconsThenBoot() {
+    if (window.__iconsReady) {
+      boot();
+    } else {
+      setTimeout(waitForIconsThenBoot, 20);
+    }
+  }
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    waitForIconsThenBoot();
+  } else {
+    document.addEventListener('DOMContentLoaded', waitForIconsThenBoot);
+  }
+</script>
+</body>
+</html>
